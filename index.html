@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choisir en foi — Oui ou Non</title>
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1b3a">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f2e7;color:#0b1b3a;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;background:#0b1b3a;color:#fff;padding:18px 16px 14px;text-align:center}
+header img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+header h1{margin:8px 0 2px;font-size:26px}header p{margin:0;opacity:.85;font-size:14px}
+main{width:100%;max-width:480px;padding:22px 18px 40px;text-align:center;flex:1}
+.hint{font-size:15px;line-height:1.5;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px}
+#card{margin-top:22px;background:#0b1b3a;color:#fff;border-radius:24px;padding:28px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#answer{font-size:84px;font-weight:900;letter-spacing:2px;line-height:1}
+#answer.oui{color:#ffc814}#answer.non{color:#7dd3fc}
+#phrase{margin-top:14px;font-size:18px;line-height:1.5;min-height:54px}
+#waiting{font-size:18px;opacity:.9}
+button{border:0;cursor:pointer;border-radius:999px;padding:16px 28px;font-size:18px;font-weight:800}
+#ask{background:#ffc814;color:#0b1b3a;width:100%;margin-top:18px;box-shadow:0 8px 20px rgba(255,200,20,.35)}
+#again{background:#fff;color:#0b1b3a;border:2px solid #0b1b3a;margin-top:12px}
+small{color:#6b6250}
+.hist{margin-top:26px;text-align:left} .hist h3{font-size:16px;margin:0 0 8px}
+.item{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;font-size:14px}
+.badge{font-weight:900}.badge.OUI{color:#b78a00}.badge.NON{color:#0369a1}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.dots{animation:pulse 1s infinite;font-size:28px;letter-spacing:6px;color:#ffc814}
+</style></head>
+<body>
+<header><img src="icon-192.png" alt="Choisir en foi"><h1>Choisir en foi</h1><p>Garde ta question dans ton cœur. Clique. Reçois.</p></header>
+<main>
+<div class="hint">Pense à ta question en silence.<br>Quand tu es prêt, clique ci-dessous.<br><small>La réponse est tirée au hasard, en toute foi.</small></div>
+<div id="card"><div id="waiting">—<br><span style="font-size:15px;opacity:.8">En attente de ta question…</span></div><div id="answer" style="display:none"></div><div id="phrase"></div></div>
+<button id="ask">Recevoir ma réponse</button>
+<button id="again" style="display:none">Demander à nouveau</button>
+<div class="hist"><h3>Historique</h3><div id="list"><small>Aucune réponse pour l'instant.</small></div><button id="clear" style="background:none;color:#888;font-size:13px;padding:8px">Effacer l'historique</button></div>
+</main>
+<script>
+const ouiPhrases=["Va en paix, la porte est ouverte.","Oui. Avance avec confiance.","C'est le moment. N'aie pas peur.","Oui. Fais-le avec un cœur tranquille.","Oui. Dieu marche devant toi."];
+const nonPhrases=["Non. Ce n'est pas pour maintenant.","Attends. La paix viendra.","Non. Protège ton cœur.","Non. Ce n'est pas ce chemin.","Attends encore un peu, avec foi."];
+function vraiAleatoire(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+function pick(arr){return arr[vraiAleatoire(arr.length)];}
+function render(){
+ const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
+ const list=document.getElementById('list');
+ if(!h.length){list.innerHTML='<small>Aucune réponse pour l\'instant.</small>';return;}
+ list.innerHTML=h.slice().reverse().map(x=>`<div class="item"><span class="badge ${x.r}">${x.r}</span><span>${x.date}</span></div>`).join('');
+}
+function demander(){
+ const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase');
+ document.getElementById('ask').style.display='none'; document.getElementById('again').style.display='none';
+ ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>Écoute en silence…';
+ setTimeout(()=>{
+   // VRAI ALEATOIRE : crypto.getRandomValues + heure + bruit
+   const tirage=vraiAleatoire(1000000);
+   const isOui = tirage % 2 === 0;
+   const r = isOui ? 'OUI':'NON';
+   ans.textContent=r; ans.className=''; ans.classList.add(isOui?'oui':'non'); ans.style.display='block';
+   ph.textContent = isOui ? pick(ouiPhrases) : pick(nonPhrases);
+   wait.innerHTML='';
+   const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
+   h.push({r, date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
+   document.getElementById('again').style.display='block';
+ },2000);
+}
+document.getElementById('ask').onclick=demander;
+document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';document.getElementById('phrase').textContent='';document.getElementById('waiting').innerHTML='—<br><span style="font-size:15px;opacity:.8">Pense à ta nouvelle question…</span>';};
+document.getElementById('clear').onclick=()=>{localStorage.removeItem('foi_hist');render();};
+render();
+</script></body></html>
