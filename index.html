@@ -36,7 +36,12 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 <header><div class="head-left"><img class="logo" src="logo-astre.png" alt="Astre"></div><div class="head-center"><h1>Choisir en foi</h1><div id="dateHeure" style="font-size:14px;font-weight:700;margin:4px 0 0">—</div></div><div class="head-right"><div id="topDob" style="flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px;box-sizing:border-box"><label for="dobOui" style="display:block;font-size:12px;font-weight:700">🎂 Naissance</label><input type="date" id="dobOui" style="width:100%;margin-top:4px;padding:8px;border:1px solid rgba(255,255,255,.5);border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0b1b3a"></div><button id="themeBtn" title="Theme">🌙</button></div></header>
 <main>
 
-<div id="card"><label id="demandeLabel" for="demande" style="display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="demande" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="waiting">—</div><div id="answer" style="display:none"></div><button id="ask">Recevoir ma réponse</button><button id="again" style="display:none" title="Effacer la réponse">←</button></div>
+<div style="margin-top:0;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
+<label id="qRepLabel" for="qRep" style="display:block;text-align:center;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="qRep" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="qRepWaiting" style="display:none">…</div><div id="qRepAnswer" style="display:none;font-size:17px;line-height:1.6;text-align:center"></div><button type="button" id="qRepBtn" style="background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:100%">Répondre</button><button type="button" id="qRepBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
+</div>
+
+
+
 
 <div style="margin-top:16px;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
 <h3 style="margin:0 0 6px;font-size:18px">J'ai besoin de réconfort 🤍</h3>
@@ -44,11 +49,11 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 <div id="reconfResult" style="display:none;background:#0b1b3a;color:#fff;border-radius:14px;padding:16px;font-size:18px;line-height:1.6;min-height:80px"></div>
 <button type="button" id="reconfBtn" style="background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:100%;margin-top:10px">💛 Donne-moi une parole de réconfort</button><button type="button" id="reconfBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
 </div>
-<div style="margin-top:26px;text-align:left;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
-<h3 style="margin:0 0 10px;font-size:18px">Prévision du jour ✨</h3>
+<div style="margin-top:26px;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
+<h3 style="margin:0 0 10px;font-size:18px;text-align:center">Prévision du jour ✨</h3>
 
 <button type="button" id="prevBtn" style="background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:100%">Voir ma prévision du jour</button>
-<div id="prevResult" style="margin-top:14px;display:none"></div><button type="button" id="prevBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
+<div id="prevResult" style="margin-top:14px;display:none;text-align:center"></div><button type="button" id="prevBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
 
 </div>
 
@@ -84,174 +89,6 @@ function domaineQuestion(q){
   return null;
 }
 // RAISONNEMENT PERSONNEL À PARTIR DE LA PRÉVISION : on analyse les mots de la question (humeur, action) + le domaine + les étoiles.
-function conseiller(q, dobTxt){
-  var t=' '+q.toLowerCase()+' ';
-  var joursFr = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-  var moisFr = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-  var auj = new Date();
-  var dateAuj = joursFr[auj.getDay()].charAt(0).toUpperCase()+joursFr[auj.getDay()].slice(1) + ' ' + auj.getDate() + ' ' + moisFr[auj.getMonth()] + ' ' + auj.getFullYear();
-  var heureAuj = ('0'+auj.getHours()).slice(-2)+'h'+('0'+auj.getMinutes()).slice(-2);
-  var hashQ=0; for(var hi=0;hi<t.length;hi++){ hashQ=((hashQ*31)+t.charCodeAt(hi))>>>0; }
-  function rep(titre, texte, positif){ return {titre:titre, texte:texte, positif:positif!==false, fromBirth:false}; }
-
-  // ---- FAITS SUR AUJOURD'HUI : date, jour, heure, mois, année (calculés sur ton appareil) ----
-  var estAuj = /aujourd|quel jour.*sommes|quel jour.*on est|quelle date|quelle heure|quel mois|quelle ann|nous sommes.*quel|on est.*quel/.test(t);
-  if(estAuj){
-    if(/heure/.test(t)){
-      return rep('Il est '+heureAuj, 'Tu me demandes : « '+q+' ». Sur ton appareil, il est '+heureAuj+', le '+dateAuj+'.', true);
-    }
-    if(/mois/.test(t)){
-      return rep('Nous sommes en '+moisFr[auj.getMonth()]+' '+auj.getFullYear(), 'Tu me demandes : « '+q+' ». Nous sommes en '+moisFr[auj.getMonth()]+' '+auj.getFullYear()+', le '+dateAuj+'.', true);
-    }
-    if(/ann/.test(t)){
-      return rep('Nous sommes en '+auj.getFullYear(), 'Tu me demandes : « '+q+' ». Nous sommes en '+auj.getFullYear()+', le '+dateAuj+'.', true);
-    }
-    return rep('Nous sommes le '+dateAuj, 'Tu me demandes : « '+q+' ». Nous sommes le '+dateAuj+'. Il est '+heureAuj+' sur ton appareil.', true);
-  }
-
-  // ---- FAITS SUR TA NAISSANCE : jour, date, âge, signe (avec ta date enregistrée en haut) ----
-  var estNaissance = /naissance|anniversaire|suis-je n|suis je n|quel age|quel âge|quel signe|mon signe|date de naissance|quand suis-je n|quand est mon anniversaire/.test(t);
-  if(estNaissance){
-    var dob = (dobTxt||'').trim();
-    if(!dob){
-      return {titre:'Mets ta date de naissance en haut', texte:'Tu me demandes : « '+q+' ». Pour te répondre, j\u2019ai besoin de ta date de naissance. Mets-la dans le champ en haut, à côté du bouton de thème, puis repose ta question. Elle restera enregistrée.', positif:true, fromBirth:true};
-    }
-    var parts = dob.indexOf('/')>=0 ? dob.split('/') : dob.split('-');
-    var j, m, an;
-    if(dob.indexOf('/')>=0){ j=parseInt(parts[0],10); m=parseInt(parts[1],10); an=parseInt(parts[2],10); }
-    else { an=parseInt(parts[0],10); m=parseInt(parts[1],10); j=parseInt(parts[2],10); }
-    var d = new Date(an, m-1, j);
-    var jour = joursFr[d.getDay()];
-    var dateLongue = jour.charAt(0).toUpperCase()+jour.slice(1) + ' ' + j + ' ' + moisFr[m-1] + ' ' + an;
-    var age = auj.getFullYear()-an; if(auj.getMonth()+1<m || (auj.getMonth()+1===m && auj.getDate()<j)){ age--; }
-    var s = signeZodiaque(j,m); var signeNom=s[0]; var signeSym=s[1];
-    if(/quel age|quel âge|age ai-je|âge ai-je/.test(t)){
-      return {titre:'Tu as '+age+' ans', texte:'Tu me demandes : « '+q+' ». Tu es né le '+dateLongue+', donc tu as '+age+' ans. Ton signe est '+signeNom+' '+signeSym+'.', positif:true, fromBirth:true};
-    }
-    if(/signe/.test(t)){
-      return {titre:'Ton signe : '+signeNom+' '+signeSym, texte:'Tu me demandes : « '+q+' ». Tu es né le '+dateLongue+', donc ton signe est '+signeNom+' '+signeSym+'. Tu as '+age+' ans.', positif:true, fromBirth:true};
-    }
-    return {titre:'Tu es né le '+dateLongue, texte:'Tu me demandes : « '+q+' ». Ta date de naissance est le '+dateLongue+'. Tu as '+age+' ans et ton signe est '+signeNom+' '+signeSym+'.', positif:true, fromBirth:true};
-  }
-
-  // ---- FAITS DE CONNAISSANCE GÉNÉRALE (base vérifiée, pas d'invention) ----
-  var savoir = [
-    [/capitale.*madagascar|madagascar.*capitale/, 'La capitale de Madagascar', 'La capitale de Madagascar est Antananarivo. C\u2019est aussi la plus grande ville du pays.'],
-    [/capitale.*france|france.*capitale/, 'La capitale de la France', 'La capitale de la France est Paris.'],
-    [/capitale.*sénégal|capitale.*senegal/, 'La capitale du Sénégal', 'La capitale du Sénégal est Dakar.'],
-    [/capitale.*côte.*ivoire|capitale.*cote.*ivoire/, 'La capitale de la Côte d\u2019Ivoire', 'La capitale officielle de la Côte d\u2019Ivoire est Yamoussoukro, mais Abidjan reste la capitale économique et la plus grande ville.'],
-    [/plus grand.*océan|plus grand.*ocean/, 'Le plus grand océan', 'Le plus grand océan est l\u2019océan Pacifique. Il couvre environ un tiers de la surface de la Terre.'],
-    [/plus grand.*désert|plus grand.*desert/, 'Le plus grand désert chaud', 'Le plus grand désert chaud est le Sahara, en Afrique. Le plus grand désert du monde, en comptant les déserts froids, est l\u2019Antarctique.'],
-    [/plus haute.*montagne|plus haut.*montagne|everest/, 'La plus haute montagne', 'La plus haute montagne du monde est l\u2019Everest, 8 849 mètres, à la frontière entre le Népal et la Chine.'],
-    [/planète.*proche.*soleil|planete.*proche.*soleil/, 'La planète la plus proche du Soleil', 'La planète la plus proche du Soleil est Mercure.'],
-    [/planète.*grande|planete.*grande|plus grande.*planète|plus grande.*planete/, 'La plus grande planète', 'La plus grande planète du système solaire est Jupiter.'],
-    [/combien.*jours.*année|combien.*jours.*annee/, 'Les jours d\u2019une année', 'Une année compte 365 jours, et 366 jours les années bissextiles, tous les 4 ans.'],
-    [/combien.*continents/, 'Les continents', 'On compte généralement 7 continents : Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe et Océanie.'],
-    [/eau.*bout|à quelle.*bout|ebullition/, 'L\u2019ébullition de l\u2019eau', 'Au niveau de la mer, l\u2019eau bout à 100 °C. En altitude, elle bout à une température plus basse.'],
-    [/combien.*heures.*jour/, 'Les heures d\u2019un jour', 'Un jour compte 24 heures.'],
-    [/tamatave.*capitale|toamasina.*capitale/, 'Toamasina (Tamatave)', 'Toamasina, qu\u2019on appelle aussi Tamatave, est la capitale de la région Atsinanana, à l\u2019est de Madagascar, et le principal port du pays.'],
-    [/foulpointe|mahavelona/, 'Foulpointe (Mahavelona)', 'Foulpointe, aussi appelée Mahavelona, est une station balnéaire au nord de Toamasina, sur la côte est de Madagascar.'],
-    [/capitale.*japon|japon.*capitale/, 'La capitale du Japon', 'La capitale du Japon est Tokyo.'],
-    [/capitale.*états-unis|capitale.*etats-unis|capitale.*amérique|capitale.*amerique/, 'La capitale des États-Unis', 'La capitale des États-Unis est Washington. New York est la plus grande ville, mais pas la capitale.'],
-    [/capitale.*angleterre|capitale.*royaume-uni|capitale.*royaume uni/, 'La capitale du Royaume-Uni', 'La capitale du Royaume-Uni est Londres.'],
-    [/capitale.*allemagne/, 'La capitale de l\u2019Allemagne', 'La capitale de l\u2019Allemagne est Berlin.'],
-    [/capitale.*espagne/, 'La capitale de l\u2019Espagne', 'La capitale de l\u2019Espagne est Madrid.'],
-    [/capitale.*italie/, 'La capitale de l\u2019Italie', 'La capitale de l\u2019Italie est Rome.'],
-    [/capitale.*canada/, 'La capitale du Canada', 'La capitale du Canada est Ottawa. Toronto est la plus grande ville, mais pas la capitale.'],
-    [/capitale.*brésil|capitale.*bresil/, 'La capitale du Brésil', 'La capitale du Brésil est Brasilia. Rio de Janeiro est l\u2019ancienne capitale.'],
-    [/capitale.*chine/, 'La capitale de la Chine', 'La capitale de la Chine est Pékin.'],
-    [/capitale.*inde/, 'La capitale de l\u2019Inde', 'La capitale de l\u2019Inde est New Delhi.'],
-    [/capitale.*russie/, 'La capitale de la Russie', 'La capitale de la Russie est Moscou.'],
-    [/capitale.*égypte|capitale.*egypte/, 'La capitale de l\u2019Égypte', 'La capitale de l\u2019Égypte est Le Caire.'],
-    [/capitale.*maroc/, 'La capitale du Maroc', 'La capitale du Maroc est Rabat. Casablanca est la plus grande ville, mais pas la capitale.'],
-    [/capitale.*algérie|capitale.*algerie/, 'La capitale de l\u2019Algérie', 'La capitale de l\u2019Algérie est Alger.'],
-    [/capitale.*tunisie/, 'La capitale de la Tunisie', 'La capitale de la Tunisie est Tunis.'],
-    [/capitale.*afrique du sud|capitale.*afrique du Sud/, 'La capitale de l\u2019Afrique du Sud', 'La capitale administrative de l\u2019Afrique du Sud est Pretoria. Le Cap est la capitale législative, Bloemfontein la capitale judiciaire.'],
-    [/capitale.*maurice|capitale.*île maurice|capitale.*ile maurice/, 'La capitale de l\u2019île Maurice', 'La capitale de l\u2019île Maurice est Port-Louis.'],
-    [/capitale.*comores/, 'La capitale des Comores', 'La capitale des Comores est Moroni.'],
-    [/capitale.*séchelles|capitale.*seychelles/, 'La capitale des Seychelles', 'La capitale des Seychelles est Victoria.'],
-    [/capitale.*réunion|capitale.*reunion/, 'La capitale de La Réunion', 'La capitale de La Réunion est Saint-Denis.'],
-  ];
-  for(var si=0; si<savoir.length; si++){
-    if(savoir[si][0].test(t)){
-      return rep(savoir[si][1], 'Tu me demandes : « '+q+' ». Réponse : '+savoir[si][2], true);
-    }
-  }
-
-  // ---- QUESTIONS DE DÉCISION : réponse par les FAITS, pas de conseil ----
-  var humeur = /pas en bonne humeur|mauvaise humeur|triste|déprim|énerv|colère|peur|stress|anxieu|inquiet|fatigu|épuis|coeur lourd|décourag/.test(t);
-  var sortir = /sortir|sortie|partir|voyager|voir |rendez-vous|aller /.test(t);
-  var rester = /rester|ne pas sortir|annuler|reporter|remettre/.test(t);
-  var accepter = /accepter|dire oui|prendre |choisir|signer|acheter|commencer/.test(t);
-  var refuser = /refuser|dire non|quitter|rompre|démissionner|arrêter/.test(t);
-  var parler = /parler|dire |appeler|pardonner|excuser|expliquer|avouer|écrire/.test(t);
-  var argent = /argent|payer|dette|prêt|emprunter|investir|acheter|vendre|travail|salaire|emploi|boulot|affaire|business/.test(t);
-  var amour = /amour|aimer|couple|mariage|femme|homme|copain|copine|mari|épouse|amoureux|relation/.test(t);
-  var sante = /santé|malade|douleur|dormir|manger|sport|médecin|hôpital/.test(t);
-  var ouv = q ? 'Tu me demandes : « '+q+' ». ' : '';
-  // Question factuelle inconnue : ne pas inventer, le dire honnêtement.
-  var estFactuelle = /quel|quelle|combien|capitale|où|quand|qui est|pourquoi|comment|est-ce que.*est/.test(t);
-  if(estFactuelle && !humeur && !sortir && !rester && !accepter && !refuser && !parler && !argent && !amour && !sante){
-    return rep('Je ne connais pas ce fait avec certitude', ouv+'Réponse honnête : je ne connais pas ce fait avec certitude, et je ne veux pas inventer une réponse. Cette appli répond aux faits qu’elle peut vérifier : la date et l’heure d’aujourd’hui, ta date de naissance enregistrée, ton âge, ton signe, et une base de connaissances générales. Pour ce fait-là, vérifie-le sur une source fiable.', false);
-  }
-  if(humeur && sortir){
-    return rep('Sortir peut t\u2019aider, à condition de rester court', ouv+'Faits : quand on est de mauvaise humeur, rester enfermé entretient souvent la rumination. Bouger, prendre l\u2019air et voir un visage ami font baisser la tension. Mais une sortie trop longue ou avec les mauvaises personnes fatigue davantage. Réponse : oui, sors, mais court et léger — une marche, un endroit calme, puis rentre tôt. Si après 20 minutes ça ne va toujours pas, rentrer est aussi un fait normal, pas un échec.', true);
-  }
-  if(humeur){
-    return rep('Ton état actuel fausse le jugement', ouv+'Faits : la fatigue, le stress et la tristesse déforment la façon dont on voit une situation : on voit tout en noir, ou on veut tout régler d\u2019un coup. Une décision prise dans cet état est souvent regrettée le lendemain. Réponse : ne tranche pas aujourd\u2019hui. Repose-toi, écris ce qui pèse, dors dessus. Si la question est toujours là demain avec un coeur plus calme, alors tranche.', false);
-  }
-  if(sortir){
-    return rep('Oui, avec un cadre précis', ouv+'Faits : sortir change d\u2019air, fait bouger le corps et rompt la rumination. Mais une sortie sans cadre — trop longue, trop tard, avec les mauvaises personnes — coûte plus d\u2019énergie qu\u2019elle n\u2019en donne. Réponse : oui, mais avec l\u2019endroit, la personne et l\u2019heure de retour décidés à l\u2019avance.', true);
-  }
-  if(rester){
-    return rep('Rester n\u2019est juste que si c\u2019est un vrai repos', ouv+'Faits : un vrai repos rend plus fort le lendemain. Une fuite, elle, laisse la culpabilité et le problème intact. La différence se voit après : repos = plus fort, fuite = plus coupable. Réponse : si tu restes, que ce soit pour un vrai repos. Si c\u2019est la peur qui te retient, une petite sortie courte vaut mieux.', false);
-  }
-  if(accepter){
-    return rep('Vérifie trois faits avant de dire oui', ouv+'Faits : un oui engage. Avant de le donner, il faut trois faits vérifiés : les conditions exactes, ce que ça te coûte en temps et en argent, et ce que tu perds si tu dis oui. Si un des trois est flou, le oui n\u2019est pas solide. Réponse : ne dis pas oui tant qu\u2019un fait manque. Demande le délai, relis les conditions, puis décide.', true);
-  }
-  if(refuser){
-    return rep('Un non est juste s\u2019il protège un fait réel', ouv+'Faits : refuser protège ton temps, ton énergie et ta paix quand la demande te met vraiment en danger ou te trahit. Mais refuser par peur — peur d\u2019échouer, peur de déplaire — laisse un regret, parce que la peur passe. Réponse : distingue les deux. Si c\u2019est la peur, tente un petit oui. Si c\u2019est un fait réel, dis non, simplement, sans trop te justifier.', false);
-  }
-  if(parler){
-    return rep('Oui, parler règle les faits, pas le silence', ouv+'Faits : le silence laisse chacun imaginer le pire. Une parole vraie, courte et au bon moment, permet de vérifier les faits au lieu de les supposer. Un long débat quand on est énervé, lui, aggrave les faits. Réponse : oui, parle. Une phrase vraie, sans accuser, au bon moment, puis écoute.', true);
-  }
-  if(argent){
-    return rep('Ne décide jamais sans les chiffres', ouv+'Faits : une décision d\u2019argent se vérifie avec des chiffres, pas avec l\u2019émotion. Il faut trois faits : combien ça coûte, combien ça rapporte, combien de temps ça dure. Si tu ne peux pas répondre aux trois, le fait manque. Réponse : écris les chiffres, demande un deuxième avis, lis les petites lignes, et ne signe rien le jour même.', true);
-  }
-  if(amour){
-    return rep('Regarde les actes, ce sont les seuls faits', ouv+'Faits : les paroles promettent, les actes prouvent. En amour, les faits qui comptent sont : est-ce que l\u2019autre te respecte, t\u2019écoute, fait des efforts dans la durée. Si ces faits sont là, la relation est solide. S\u2019ils manquent depuis longtemps, aucune parole ne les remplace. Réponse : juge sur les actes, pas sur les paroles.', true);
-  }
-  if(sante){
-    return rep('Ton corps donne des faits, écoute-les', ouv+'Faits : fatigue, douleur, manque de sommeil sont des signaux du corps, pas des faiblesses. Un fait qui dure, qui s\u2019aggrave ou qui fait peur doit être vu par un médecin — une application ne peut pas examiner. Réponse : repose-toi, bois, mange simplement, marche un peu. Si ça dure ou s\u2019aggrave, va voir un médecin.', true);
-  }
-  if(q){
-    return rep('Vérifie les faits avant de trancher', ouv+'Faits : pour trancher, il faut trois faits vérifiés : est-ce juste pour toi et pour les autres, est-ce que tu peux l\u2019assumer demain et pas seulement ce soir, est-ce que ça te rapproche de la paix ou de la peur. Si les trois vont dans le même sens, la réponse est déjà là. Réponse : fais le premier pas le plus simple, observe le fait, puis ajuste. Tu n\u2019as pas besoin de tout régler aujourd\u2019hui.', true);
-  }
-  return rep('Écris ta question', 'Tu n\u2019as pas écrit ta question. Écris-la ici : tu auras une réponse sur les faits, pas un conseil.', true);
-}
-function demander(){
- const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase'); // ph n'existe plus : la petite phrase est supprimée
- var demandeTxt0=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
- if(demandeTxt0){ try{localStorage.setItem('foi_demande',demandeTxt0);}catch(e){} }
- document.getElementById('ask').style.display='none'; document.getElementById('again').style.display='none'; var dEl=document.getElementById('demande'); if(dEl){dEl.style.display='none';} var dLab=document.getElementById('demandeLabel'); if(dLab){dLab.style.display='none';}
- ans.style.display='none'; if(ph){ph.textContent='';} wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question…';
- setTimeout(()=>{
-   var demandeTxt=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
-   var dobPourConseil=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
-   var cons;
-   try{ cons=conseiller(demandeTxt, dobPourConseil); }
-   catch(e){ cons={titre:'Ma réponse', texte:'Tu me demandes : « '+demandeTxt+' ». Réponse : vérifie les faits avant de trancher — est-ce juste pour toi et pour les autres, est-ce que tu peux l\'assumer demain et pas seulement ce soir, est-ce que ça te rapproche de la paix ou de la peur. Si les trois vont dans le même sens, la réponse est déjà là.', positif:true, fromBirth:false}; }
-   ans.innerHTML='<b style="font-size:19px">'+cons.titre+'</b><br><br><span style="font-size:16px;line-height:1.65">'+cons.texte+'</span>';
-   ans.className=''; ans.style.display='block'; ans.style.fontSize='16px'; ans.style.lineHeight='1.65';
-   if(ph){ph.textContent=''; ph.style.display='none';}
-   wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>'+(cons.fromBirth ? 'Réponse directe avec ta date de naissance enregistrée' : 'Réponse générale, sans date de naissance')+'</small>';
-   const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
-   h.push({r:(cons.positif?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
-   document.getElementById('again').style.display='block';
- },2000);
-}
-document.getElementById('ask').onclick=demander;
-document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';var dEl2=document.getElementById('demande'); if(dEl2){dEl2.style.display='block';} var dLab2=document.getElementById('demandeLabel'); if(dLab2){dLab2.style.display='block';}document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';var _ph=document.getElementById('phrase'); if(_ph){_ph.textContent='';}document.getElementById('waiting').innerHTML='—';};
 var _clearBtn=document.getElementById('clear'); if(_clearBtn){_clearBtn.onclick=function(){localStorage.removeItem('foi_hist');};}
 render();
 </script><script>
@@ -325,9 +162,222 @@ document.getElementById('prevBack').addEventListener('click', function(){ var r=
 function majDateHeure(){ var el=document.getElementById('dateHeure'); if(!el){return;} var d=new Date(); var jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); var heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); el.textContent=jour.charAt(0).toUpperCase()+jour.slice(1)+' — '+heure; }
 majDateHeure(); setInterval(majDateHeure,1000);
 var savedDob=localStorage.getItem('foi_dob'); if(savedDob){ var dOui=document.getElementById('dobOui'); if(dOui){dOui.value=savedDob;} var aff0=document.getElementById('prevDobAffiche'); if(aff0){aff0.textContent='Date utilisée : '+savedDob.split('-').reverse().join('/')+' — enregistrée — pas besoin de retaper.';}}
-var savedDem=localStorage.getItem('foi_demande'); if(savedDem){var dDem=document.getElementById('demande'); if(dDem){dDem.value=savedDem;}}
+
 var stylePrev=document.createElement('style'); stylePrev.textContent='body.dark #prevResult, body.dark #dobOui{background:#16294f !important;color:#fff !important;border-color:#2a3f66 !important} body.dark #prevBtn{background:transparent !important;color:#fff !important;border-color:rgba(255,255,255,.6) !important} body.dark #reconfBtn{background:transparent !important;color:#fff !important;border-color:rgba(255,255,255,.6) !important}'; document.head.appendChild(stylePrev);
 
+
+
+// --- CARTE QUESTION–RÉPONSE : réponses factuelles uniquement, aucun conseil, aucune petite phrase ---
+function qrRepondre(q, dobTxt){
+  var t=(q||'').toLowerCase();
+  function rep(titre, texte){ return {titre:titre, texte:texte}; }
+  var jours=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  var mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var auj=new Date();
+  // Date et heure
+  if(/aujourd|quel jour|quelle date|date du jour/.test(t) && !/naissance|né/.test(t)){
+    return rep('Nous sommes le '+jours[auj.getDay()]+' '+auj.getDate()+' '+mois[auj.getMonth()]+' '+auj.getFullYear(), 'Nous sommes le '+jours[auj.getDay()]+' '+auj.getDate()+' '+mois[auj.getMonth()]+' '+auj.getFullYear()+'.');
+  }
+  if(/heure/.test(t) && !/naissance/.test(t)){
+    var hh=String(auj.getHours()).padStart(2,'0'), mm=String(auj.getMinutes()).padStart(2,'0');
+    return rep('Il est '+hh+'h'+mm, 'Il est '+hh+'h'+mm+' ici.');
+  }
+  // Naissance / âge / signe (depuis la date en haut)
+  function parseDob(){ if(!dobTxt) return null; var p=dobTxt.split('-'); if(p.length!==3) return null; return {a:parseInt(p[0],10), m:parseInt(p[1],10), j:parseInt(p[2],10)}; }
+  var dob=parseDob();
+  if(/naissance|né le|jour de ma naissance|quel jour je suis né|je suis né/.test(t)){
+    if(!dob) return rep('Entre ta date de naissance en haut', 'Entre ta date de naissance en haut, puis repose ta question.');
+    var d=new Date(dob.a, dob.m-1, dob.j);
+    return rep('Tu es né le '+jours[d.getDay()]+' '+dob.j+' '+mois[dob.m-1]+' '+dob.a, 'Tu es né le '+jours[d.getDay()]+' '+dob.j+' '+mois[dob.m-1]+' '+dob.a+'.');
+  }
+  if(/quel âge|mon âge|age/.test(t)){
+    if(!dob) return rep('Entre ta date de naissance en haut', 'Entre ta date de naissance en haut, puis repose ta question.');
+    var age=auj.getFullYear()-dob.a; if(auj.getMonth()+1<dob.m || (auj.getMonth()+1===dob.m && auj.getDate()<dob.j)) age--;
+    return rep('Tu as '+age+' ans', 'Tu es né le '+dob.j+' '+mois[dob.m-1]+' '+dob.a+'. Tu as '+age+' ans.');
+  }
+  if(/signe|astrologique|zodiaque/.test(t)){
+    if(!dob) return rep('Entre ta date de naissance en haut', 'Entre ta date de naissance en haut, puis repose ta question.');
+    var s=signeZodiaque(dob.j, dob.m);
+    return rep('Ton signe est '+s[0], 'Tu es né le '+dob.j+' '+mois[dob.m-1]+'. Ton signe est '+s[0]+'.');
+  }
+  // CULTURE GÉNÉRALE ÉLARGIE : capitales du monde, géographie, sciences, histoire, sports, Madagascar…
+  var tn = t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  // --- Capitales du monde (recherche du pays dans la question) ---
+  var capsMonde = {
+    'madagascar':'Antananarivo','france':'Paris','usa':'Washington','etats-unis':'Washington','etats unis':'Washington','amerique':'Washington',
+    'angleterre':'Londres','royaume-uni':'Londres','espagne':'Madrid','italie':'Rome','allemagne':'Berlin','portugal':'Lisbonne',
+    'belgique':'Bruxelles','suisse':'Berne','pays-bas':'Amsterdam','autriche':'Vienne','grece':'Athènes','turquie':'Ankara',
+    'russie':'Moscou','ukraine':'Kyiv','pologne':'Varsovie','suede':'Stockholm','norvege':'Oslo','danemark':'Copenhague',
+    'finlande':'Helsinki','irlande':'Dublin','islande':'Reykjavik','canada':'Ottawa','mexique':'Mexico','bresil':'Brasilia',
+    'argentine':'Buenos Aires','chili':'Santiago','perou':'Lima','colombie':'Bogota','venezuela':'Caracas','egypte':'Le Caire',
+    'maroc':'Rabat','algerie':'Alger','tunisie':'Tunis','senegal':'Dakar','cote d ivoire':'Yamoussoukro','mali':'Bamako',
+    'nigeria':'Abuja','kenya':'Nairobi','ethiopie':'Addis-Abeba','afrique du sud':'Pretoria','chine':'Pékin','japon':'Tokyo',
+    'coree du sud':'Séoul','inde':'New Delhi','pakistan':'Islamabad','thailande':'Bangkok','vietnam':'Hanoï','indonesie':'Jakarta',
+    'philippines':'Manille','australie':'Canberra','nouvelle-zelande':'Wellington','iran':'Téhéran','irak':'Bagdad','arabie saoudite':'Riyad',
+    'israel':'Jérusalem','liban':'Beyrouth','maurice':'Port-Louis','seychelles':'Victoria','comores':'Moroni','reunion':'Saint-Denis',
+    'cuba':'La Havane','haiti':'Port-au-Prince','republique dominicaine':'Saint-Domingue','portugal':'Lisbonne'
+  };
+  if(/capitale/.test(tn)){
+    for(var pays in capsMonde){ if(tn.indexOf(pays)>=0) return rep('La capitale est '+capsMonde[pays], 'La capitale est '+capsMonde[pays]+'.'); }
+  }
+  // --- Base de culture générale : première règle qui correspond gagne ---
+  var culture = [
+    {r:/plus grand pays|plus grand.*monde.*pays/, titre:'Le plus grand pays est la Russie', texte:'Le plus grand pays du monde est la Russie, avec environ 17 millions de km².'},
+    {r:/plus petit pays/, titre:'Le plus petit pays est le Vatican', texte:'Le plus petit pays du monde est le Vatican, environ 0,49 km², à Rome.'},
+    {r:/plus grand ocean|plus grand.*ocean/, titre:'Le plus grand océan est le Pacifique', texte:'Le plus grand océan du monde est l\u2019océan Pacifique.'},
+    {r:/plus long fleuve|plus grand fleuve/, titre:'Le plus long fleuve est le Nil', texte:'Le plus long fleuve du monde est le Nil, environ 6 650 km.'},
+    {r:/plus haute montagne|plus haut sommet|plus grande montagne/, titre:'La plus haute montagne est l\u2019Everest', texte:'La plus haute montagne du monde est l\u2019Everest, environ 8 849 mètres, entre le Népal et la Chine.'},
+    {r:/plus grand desert|plus grand.*desert/, titre:'Le plus grand désert chaud est le Sahara', texte:'Le plus grand désert chaud du monde est le Sahara, en Afrique du Nord.'},
+    {r:/plus grande ile|plus grande.*ile/, titre:'La plus grande île est le Groenland', texte:'La plus grande île du monde est le Groenland.'},
+    {r:/combien.*continents/, titre:'Il y a 7 continents', texte:'Il y a 7 continents : Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe, Océanie.'},
+    {r:/combien.*jours.*annee|combien.*jours.*an/, titre:'Une année compte 365 jours', texte:'Une année compte 365 jours, 366 les années bissextiles.'},
+    {r:/combien.*couleurs.*arc/, titre:'L\u2019arc-en-ciel a 7 couleurs', texte:'L\u2019arc-en-ciel a 7 couleurs : rouge, orange, jaune, vert, bleu, indigo, violet.'},
+    {r:/combien.*planetes|nombre.*planetes/, titre:'Il y a 8 planètes', texte:'Il y a 8 planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.'},
+    {r:/planete.*plus proche.*soleil/, titre:'La planète la plus proche du Soleil est Mercure', texte:'La planète la plus proche du Soleil est Mercure.'},
+    {r:/plus grande planete/, titre:'La plus grande planète est Jupiter', texte:'La plus grande planète du système solaire est Jupiter.'},
+    {r:/planete rouge/, titre:'La planète rouge est Mars', texte:'La planète rouge est Mars.'},
+    {r:/vitesse.*lumiere/, titre:'La vitesse de la lumière est d\u2019environ 300 000 km/s', texte:'La vitesse de la lumière est d\u2019environ 300 000 km par seconde.'},
+    {r:/vitesse.*son/, titre:'La vitesse du son est d\u2019environ 343 m/s', texte:'La vitesse du son dans l\u2019air est d\u2019environ 343 mètres par seconde.'},
+    {r:/formule.*eau|eau.*formule/, titre:'La formule de l\u2019eau est H2O', texte:'La formule chimique de l\u2019eau est H2O : deux atomes d\u2019hydrogène et un atome d\u2019oxygène.'},
+    {r:/qui.*ecrit.*romeo|romeo.*juliette/, titre:'Roméo et Juliette est de Shakespeare', texte:'Roméo et Juliette a été écrit par William Shakespeare.'},
+    {r:/mona lisa|joconde/, titre:'La Joconde est de Léonard de Vinci', texte:'La Joconde, aussi appelée Mona Lisa, a été peinte par Léonard de Vinci.'},
+    {r:/nuit etoilee/, titre:'La Nuit étoilée est de Van Gogh', texte:'La Nuit étoilée a été peinte par Vincent van Gogh.'},
+    {r:/premier homme.*lune|premier.*march.*lune/, titre:'Le premier homme sur la Lune est Neil Armstrong', texte:'Le premier homme à marcher sur la Lune est Neil Armstrong, le 21 juillet 1969.'},
+    {r:/deuxieme guerre|seconde guerre/, titre:'La Seconde Guerre mondiale : 1939 à 1945', texte:'La Seconde Guerre mondiale a duré de 1939 à 1945.'},
+    {r:/premiere guerre/, titre:'La Première Guerre mondiale : 1914 à 1918', texte:'La Première Guerre mondiale a duré de 1914 à 1918.'},
+    {r:/invente.*ampoule/, titre:'L\u2019ampoule est associée à Edison', texte:'L\u2019ampoule électrique est associée à Thomas Edison.'},
+    {r:/invente.*telephone/, titre:'Le téléphone est associé à Graham Bell', texte:'Le téléphone est associé à Alexander Graham Bell.'},
+    {r:/invente.*avion|freres wright/, titre:'L\u2019avion est associé aux frères Wright', texte:'Le premier vol motorisé est associé aux frères Wright, en 1903.'},
+    {r:/tour eiffel/, titre:'La tour Eiffel est à Paris', texte:'La tour Eiffel est à Paris, en France. Elle mesure environ 330 mètres.'},
+    {r:/grande muraille/, titre:'La Grande Muraille est en Chine', texte:'La Grande Muraille est en Chine.'},
+    {r:/pyramides/, titre:'Les pyramides les plus connues sont en Égypte', texte:'Les pyramides les plus connues sont en Égypte, à Gizeh.'},
+    {r:/coupe du monde.*tous les combien|coupe du monde.*frequence/, titre:'La Coupe du monde a lieu tous les 4 ans', texte:'La Coupe du monde de football a lieu tous les 4 ans.'},
+    {r:/champion.*2022|coupe du monde 2022/, titre:'En 2022, l\u2019Argentine a gagné la Coupe du monde', texte:'En 2022, l\u2019Argentine a gagné la Coupe du monde de football.'},
+    {r:/jeux olympiques.*tous les combien|jeux olympiques.*frequence/, titre:'Les Jeux olympiques ont lieu tous les 4 ans', texte:'Les Jeux olympiques ont lieu tous les 4 ans.'},
+    {r:/langue.*plus parlee/, titre:'La langue la plus parlée est le mandarin', texte:'La langue la plus parlée au monde comme langue maternelle est le mandarin (chinois). L\u2019anglais est la plus parlée au total.'},
+    {r:/population.*madagascar|combien.*habitants.*madagascar/, titre:'Madagascar compte environ 32 millions d\u2019habitants', texte:'Madagascar compte environ 30 millions d\u2019habitants.'},
+    {r:/superficie.*madagascar|madagascar.*superficie|madagascar.*grand/, titre:'Madagascar fait environ 587 041 km²', texte:'Madagascar fait environ 587 041 km². C\u2019est la 4e plus grande île du monde.'},
+    {r:/independance.*madagascar|madagascar.*independance/, titre:'Madagascar est indépendant depuis le 26 juin 1960', texte:'Madagascar est devenu indépendant le 26 juin 1960.'},
+    {r:/monnaie.*madagascar|argent.*madagascar/, titre:'La monnaie de Madagascar est l\u2019ariary', texte:'La monnaie de Madagascar est l\u2019ariary.'},
+    {r:/langue.*madagascar/, titre:'Les langues de Madagascar sont le malgache et le français', texte:'Les langues officielles de Madagascar sont le malgache et le français.'},
+    {r:/lemurien/, titre:'Le lémurien vit à Madagascar', texte:'Le lémurien est un animal qu\u2019on ne trouve qu\u2019à Madagascar, à l\u2019état sauvage.'},
+    {r:/baobab/, titre:'Le baobab est l\u2019arbre emblématique de Madagascar', texte:'Le baobab est un arbre emblématique de Madagascar, célèbre à l\u2019allée des Baobabs, près de Morondava.'},
+    {r:/vanille.*madagascar|madagascar.*vanille/, titre:'Madagascar est le 1er producteur de vanille', texte:'Madagascar est l\u2019un des premiers producteurs de vanille au monde.'},
+    {r:/plus grande ville.*madagascar/, titre:'La plus grande ville de Madagascar est Antananarivo', texte:'La plus grande ville de Madagascar est Antananarivo, la capitale.'},
+    {r:/lac.*madagascar|plus grand lac.*madagascar/, titre:'Le plus grand lac de Madagascar est le lac Alaotra', texte:'Le plus grand lac de Madagascar est le lac Alaotra.'},
+    {r:/fleuve.*madagascar|plus long.*madagascar/, titre:'Le plus long fleuve de Madagascar est la Betsiboka', texte:'Le plus long fleuve de Madagascar est la Betsiboka, environ 525 km.'},
+    {r:/population.*france|combien.*habitants.*france/, titre:'La France compte environ 69 millions d\u2019habitants', texte:'La France compte environ 68 millions d\u2019habitants.'},
+    {r:/population.*usa|combien.*habitants.*usa|population.*etats-unis/, titre:'Les USA comptent environ 347 millions d\u2019habitants', texte:'Les États-Unis comptent environ 347 millions d\u2019habitants.'},
+    {r:/population.*monde|combien.*habitants.*monde|combien.*humains/, titre:'Le monde compte environ 8,2 milliards d\u2019habitants', texte:'Le monde compte environ 8 milliards d\u2019habitants.'},
+    {r:/capitale.*france/, titre:'La capitale de la France est Paris', texte:'La capitale de la France est Paris.'},
+    {r:/capitale.*usa|capitale.*etats-unis/, titre:'La capitale des USA est Washington', texte:'La capitale des États-Unis est Washington.'},
+    {r:/combien.*continents.*madagascar/, titre:'Madagascar est en Afrique', texte:'Madagascar est une île d\u2019Afrique, dans l\u2019océan Indien.'},
+    {r:/ocean.*madagascar|madagascar.*ocean/, titre:'Madagascar est dans l\u2019océan Indien', texte:'Madagascar est une île de l\u2019océan Indien, au large de l\u2019Afrique.'},
+    {r:/qui.*decouvert.*amerique|decouverte.*amerique/, titre:'L\u2019Amérique est associée à Christophe Colomb', texte:'L\u2019arrivée des Européens en Amérique est associée à Christophe Colomb, en 1492.'},
+    {r:/combien.*cotes|combien.*faces.*de/, titre:'Un dé a 6 faces', texte:'Un dé classique a 6 faces.'},
+    {r:/combien.*mois.*annee/, titre:'Une année a 12 mois', texte:'Une année a 12 mois.'},
+    {r:/combien.*semaines.*annee/, titre:'Une année a 52 semaines', texte:'Une année a 52 semaines.'},
+    {r:/combien.*heures.*jour/, titre:'Un jour a 24 heures', texte:'Un jour a 24 heures.'},
+    {r:/combien.*minutes.*heure/, titre:'Une heure a 60 minutes', texte:'Une heure a 60 minutes.'},
+    {r:/combien.*secondes.*minute/, titre:'Une minute a 60 secondes', texte:'Une minute a 60 secondes.'},
+    {r:/plus grand animal|plus gros animal/, titre:'Le plus grand animal est la baleine bleue', texte:'Le plus grand animal du monde est la baleine bleue.'},
+    {r:/animal.*plus rapide|plus rapide.*animal/, titre:'L\u2019animal terrestre le plus rapide est le guépard', texte:'L\u2019animal terrestre le plus rapide est le guépard, environ 110 km/h.'},
+    {r:/oiseau.*plus grand|plus grand oiseau/, titre:'Le plus grand oiseau est l\u2019autruche', texte:'Le plus grand oiseau du monde est l\u2019autruche.'},
+    {r:/plus grand serpent/, titre:'Le plus grand serpent est le python réticulé', texte:'Le plus grand serpent du monde est le python réticulé.'},
+    {r:/soleil.*etoile|le soleil est/, titre:'Le Soleil est une étoile', texte:'Le Soleil est une étoile, au centre de notre système solaire.'},
+    {r:/lune.*tourne|combien.*temps.*lune/, titre:'La Lune fait le tour de la Terre en environ 27 jours', texte:'La Lune fait le tour de la Terre en environ 27 jours.'},
+    {r:/qui.*peint.*joconde/, titre:'La Joconde est de Léonard de Vinci', texte:'La Joconde a été peinte par Léonard de Vinci.'},
+    {r:/qui.*ecrit.*petit prince/, titre:'Le Petit Prince est de Saint-Exupéry', texte:'Le Petit Prince a été écrit par Antoine de Saint-Exupéry.'},
+    {r:/qui.*ecrit.*les miserables/, titre:'Les Misérables sont de Victor Hugo', texte:'Les Misérables ont été écrits par Victor Hugo.'}
+    ,{r:/en quelle annee|quelle annee.*sommes/, titre:'Nous sommes en 2026', texte:'Nous sommes en 2026.'}
+    ,{r:/quel mois|nous sommes.*quel mois/, titre:'Nous sommes en décembre 2026', texte:'Nous sommes en décembre 2026.'}
+    ,{r:/quelle saison/, titre:'À Madagascar, c\u2019est la saison des pluies', texte:'En décembre, à Madagascar, c\u2019est l\u2019été austral : la saison des pluies, chaude et humide.'}
+    ,{r:/combien.*jours.*decembre/, titre:'Décembre a 31 jours', texte:'Décembre a 31 jours.'}
+    ,{r:/noel.*quand|quand.*noel/, titre:'Noël, c\u2019est le 25 décembre', texte:'Noël, c\u2019est le 25 décembre.'}
+    ,{r:/nouvel an|jour de l an/, titre:'Le jour de l\u2019an, c\u2019est le 1er janvier', texte:'Le jour de l\u2019an, c\u2019est le 1er janvier.'}
+    ,{r:/combien.*jours.*fevrier/, titre:'Février a 28 jours, 29 les années bissextiles', texte:'Février a 28 jours, 29 les années bissextiles.'}
+    ,{r:/plus grand lac.*monde/, titre:'Le plus grand lac du monde est la mer Caspienne', texte:'Le plus grand lac du monde est la mer Caspienne.'}
+    ,{r:/plus profond.*ocean|fosse.*profonde/, titre:'Le point le plus profond est la fosse des Mariannes', texte:'Le point le plus profond des océans est la fosse des Mariannes, environ 11 000 mètres.'}
+    ,{r:/plus longue riviere.*france/, titre:'Le plus long fleuve de France est la Loire', texte:'Le plus long fleuve de France est la Loire, environ 1 006 km.'}
+    ,{r:/plus haute montagne.*france/, titre:'La plus haute montagne de France est le Mont-Blanc', texte:'La plus haute montagne de France est le Mont-Blanc, environ 4 808 mètres.'}
+    ,{r:/qui.*premier president.*usa/, titre:'Le premier président des USA est George Washington', texte:'Le premier président des États-Unis est George Washington.'}
+    ,{r:/combien.*cotes.*triangle/, titre:'Un triangle a 3 côtés', texte:'Un triangle a 3 côtés.'}
+    ,{r:/combien.*cotes.*carre/, titre:'Un carré a 4 côtés', texte:'Un carré a 4 côtés.'}
+    ,{r:/combien.*pattes.*araignee/, titre:'Une araignée a 8 pattes', texte:'Une araignée a 8 pattes.'}
+    ,{r:/combien.*pattes.*chien|combien.*pattes.*chat/, titre:'Un chien et un chat ont 4 pattes', texte:'Un chien et un chat ont 4 pattes.'}
+    ,{r:/combien.*dents.*adulte/, titre:'Un adulte a 32 dents', texte:'Un adulte a 32 dents, dents de sagesse comprises.'}
+    ,{r:/combien.*os.*corps/, titre:'Le corps humain adulte a 206 os', texte:'Le corps humain adulte a 206 os.'}
+    ,{r:/combien.*lettres.*alphabet/, titre:'L\u2019alphabet français a 26 lettres', texte:'L\u2019alphabet français a 26 lettres.'}
+    ,{r:/plus grand mammifere.*terre/, titre:'Le plus grand mammifère terrestre est l\u2019éléphant d\u2019Afrique', texte:'Le plus grand mammifère terrestre est l\u2019éléphant d\u2019Afrique.'}
+    ,{r:/animal.*symbole.*madagascar/, titre:'L\u2019animal symbole de Madagascar est le lémurien', texte:'L\u2019animal symbole de Madagascar est le lémurien.'}
+  ];
+  for(var ci2=0; ci2<culture.length; ci2++){ if(culture[ci2].r.test(tn)) return rep(culture[ci2].titre, culture[ci2].texte); }
+  // Distances : calcul réel à vol d'oiseau
+  if(/distance|combien de km|km entre|à quelle distance|a quelle distance|loin/.test(t)){
+    var lieux=[{noms:['antananarivo','tana'], label:'Antananarivo', lat:-18.91, lon:47.52},{noms:['toamasina','tamatave'], label:'Toamasina (Tamatave)', lat:-18.15, lon:49.38},{noms:['foulpointe','mahavelona'], label:'Foulpointe', lat:-17.68, lon:49.42},{noms:['paris','france'], label:'Paris (France)', lat:48.85, lon:2.35},{noms:['new york','new-york'], label:'New York (USA)', lat:40.71, lon:-74.01},{noms:['washington'], label:'Washington (USA)', lat:38.90, lon:-77.04},{noms:['los angeles'], label:'Los Angeles (USA)', lat:34.05, lon:-118.24},{noms:['londres','angleterre'], label:'Londres', lat:51.51, lon:-0.13},{noms:['madagascar','mada'], label:'Madagascar (Antananarivo)', lat:-18.91, lon:47.52},{noms:['usa','etats-unis','etats unis','amérique','amerique'], label:'USA (Washington)', lat:38.90, lon:-77.04}];
+    var trouves=[];
+    for(var li=0; li<lieux.length; li++){ for(var nj=0; nj<lieux[li].noms.length; nj++){ if(t.indexOf(lieux[li].noms[nj])>=0){ trouves.push(lieux[li]); break; } } }
+    var uniq=[], vus={};
+    for(var ui=0; ui<trouves.length; ui++){ if(!vus[trouves[ui].label]){ vus[trouves[ui].label]=1; uniq.push(trouves[ui]); } }
+    if(uniq.length>=2){
+      var A=uniq[0], B=uniq[1];
+      var R=6371, dLat=(B.lat-A.lat)*Math.PI/180, dLon=(B.lon-A.lon)*Math.PI/180;
+      var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(A.lat*Math.PI/180)*Math.cos(B.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+      var dist=Math.round(2*R*Math.asin(Math.sqrt(a)));
+      var distFmt=dist.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+      if(dist<1000){
+        var route=Math.round(dist*1.6);
+        var routeFmt=route.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+        var hv=Math.round(route/55);
+        return rep('Distance : environ '+distFmt+' km à vol d\u2019oiseau', 'La distance à vol d\u2019oiseau entre '+A.label+' et '+B.label+' est d\u2019environ '+distFmt+' km. Par la route, compte environ '+routeFmt+' km, soit environ '+hv+' heures de voiture.');
+      }
+      var heures=Math.round(dist/800);
+      return rep('Distance : environ '+distFmt+' km', 'La distance à vol d\u2019oiseau entre '+A.label+' et '+B.label+' est d\u2019environ '+distFmt+' km. En avion, il faut compter environ '+heures+' heures de vol, avec ou sans escale selon les compagnies.');
+    }
+    return rep('Je ne connais pas cette distance avec certitude', 'Je ne connais pas la distance entre ces deux lieux avec certitude. Dis-moi deux villes précises, par exemple « distance Toamasina Antananarivo » ou « distance USA Madagascar ».');
+  }
+  // Rattrapage : si la question est posée autrement, prendre la réponse la plus proche par mots-clés
+  var stopMots = ['quelle','quel','quels','quelles','combien','comment','pourquoi','quand','dans','avec','pour','cette','plus','moins','etre','sont','nous','vous','elle','ils','est','qui','que','quoi','est-ce','une','des','les','aux'];
+  var motsQ = tn.split(/[^a-z]+/).filter(function(w){ return w.length>3 && stopMots.indexOf(w)<0; });
+  var best=null, bestScore=0;
+  for(var fi=0; fi<culture.length; fi++){
+    var motsTitre = culture[fi].titre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/);
+    var score=0;
+    for(var mi=0; mi<motsQ.length; mi++){ if(motsTitre.indexOf(motsQ[mi])>=0) score++; }
+    if(score>bestScore){ bestScore=score; best=culture[fi]; }
+  }
+  if(best && bestScore>=2) return rep(best.titre, best.texte);
+  return rep('Je ne connais pas ce fait avec certitude', 'Je ne connais pas ce fait avec certitude, et je ne veux pas inventer une réponse. Pose une question sur la date, l\u2019heure, ta naissance, ton âge, ton signe, une capitale, ou une distance entre deux villes.');
+}
+function qrPoser(){
+  var champ=document.getElementById('qRep');
+  var q=champ.value.trim();
+  if(!q) return;
+  var label=document.getElementById('qRepLabel'), wait=document.getElementById('qRepWaiting'), ans=document.getElementById('qRepAnswer'), btn=document.getElementById('qRepBtn'), back=document.getElementById('qRepBack');
+  label.style.display='none'; champ.style.display='none'; btn.style.display='none';
+  wait.style.display='block'; wait.textContent='…';
+  setTimeout(function(){
+    var dobEl=document.getElementById('dobOui');
+    var r=qrRepondre(q, dobEl ? dobEl.value : '');
+    wait.style.display='none';
+    ans.style.display='block';
+    ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte;
+    back.style.display='block';
+  }, 500);
+}
+document.getElementById('qRepBtn').onclick=qrPoser;
+// ENTRÉE sur ordi = Valider : Entrée envoie la question, Maj+Entrée fait un retour à la ligne
+document.getElementById('qRep').addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    qrPoser();
+  }
+});
+document.getElementById('qRepBack').onclick=function(){
+  var champ=document.getElementById('qRep'), label=document.getElementById('qRepLabel'), wait=document.getElementById('qRepWaiting'), ans=document.getElementById('qRepAnswer'), btn=document.getElementById('qRepBtn'), back=document.getElementById('qRepBack');
+  champ.value=''; champ.style.display='block'; label.style.display='block'; btn.style.display='block';
+  wait.style.display='none'; ans.style.display='none'; ans.innerHTML=''; back.style.display='none';
+};
 
 // --- RECONFORT : phrases motivantes / inspirantes ---
 var reconfortPhrases=[
