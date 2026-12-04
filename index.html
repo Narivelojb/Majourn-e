@@ -17,7 +17,7 @@ main{width:100%;max-width:480px;padding:22px 18px 40px;text-align:center;flex:1}
 #card{margin-top:22px;background:#0b1b3a;color:#fff;border-radius:24px;padding:28px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #answer{font-size:84px;font-weight:900;letter-spacing:2px;line-height:1}
 #answer.oui{color:#ffc814}#answer.non{color:#7dd3fc}
-#phrase{margin-top:14px;font-size:18px;line-height:1.5;min-height:54px}
+#phrase{display:none!important;margin-top:14px;font-size:18px;line-height:1.5;min-height:54px}
 #waiting{font-size:18px;opacity:.9}
 button{border:0;cursor:pointer;border-radius:999px;padding:16px 28px;font-size:18px;font-weight:800}
 #themeBtn{width:38px !important;height:38px !important;min-width:0 !important;background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.6) !important;border-radius:50% !important;padding:0 !important;font-size:17px !important;margin:0 !important;box-shadow:none !important;display:inline-block !important}
@@ -36,7 +36,7 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 <header><div class="head-left"><img class="logo" src="logo-astre.png" alt="Astre"></div><div class="head-center"><h1>Choisir en foi</h1><div id="dateHeure" style="font-size:14px;font-weight:700;margin:4px 0 0">—</div></div><div class="head-right"><div id="topDob" style="flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px;box-sizing:border-box"><label for="dobOui" style="display:block;font-size:12px;font-weight:700">🎂 Naissance</label><input type="date" id="dobOui" style="width:100%;margin-top:4px;padding:8px;border:1px solid rgba(255,255,255,.5);border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0b1b3a"></div><button id="themeBtn" title="Theme">🌙</button></div></header>
 <main>
 
-<div id="card"><label id="demandeLabel" for="demande" style="display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="demande" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="waiting">—</div><div id="answer" style="display:none"></div><div id="phrase"></div><button id="ask">Recevoir ma réponse</button><button id="again" style="display:none" title="Effacer la réponse">←</button></div>
+<div id="card"><label id="demandeLabel" for="demande" style="display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="demande" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="waiting">—</div><div id="answer" style="display:none"></div><button id="ask">Recevoir ma réponse</button><button id="again" style="display:none" title="Effacer la réponse">←</button></div>
 
 <div style="margin-top:16px;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
 <h3 style="margin:0 0 6px;font-size:18px">J'ai besoin de réconfort 🤍</h3>
@@ -58,8 +58,6 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 
 </main>
 <script>
-const ouiPhrases=["Va en paix, la porte est ouverte.","Oui. Avance avec confiance.","C'est le moment. N'aie pas peur.","Oui. Fais-le avec un cœur tranquille.","Oui. Dieu marche devant toi."];
-const nonPhrases=["Non. Ce n'est pas pour maintenant.","Attends. La paix viendra.","Non. Protège ton cœur.","Non. Ce n'est pas ce chemin.","Attends encore un peu, avec foi."];
 function vraiAleatoire(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
 function pick(arr){return arr[vraiAleatoire(arr.length)];}
 function render(){
@@ -232,18 +230,20 @@ function conseiller(q, dobTxt){
   return rep('Écris ta question', 'Tu n\u2019as pas écrit ta question. Écris-la ici : tu auras une réponse sur les faits, pas un conseil.', true);
 }
 function demander(){
- const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase');
+ const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase'); // ph n'existe plus : la petite phrase est supprimée
  var demandeTxt0=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
  if(demandeTxt0){ try{localStorage.setItem('foi_demande',demandeTxt0);}catch(e){} }
  document.getElementById('ask').style.display='none'; document.getElementById('again').style.display='none'; var dEl=document.getElementById('demande'); if(dEl){dEl.style.display='none';} var dLab=document.getElementById('demandeLabel'); if(dLab){dLab.style.display='none';}
- ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question…';
+ ans.style.display='none'; if(ph){ph.textContent='';} wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question…';
  setTimeout(()=>{
    var demandeTxt=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
    var dobPourConseil=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
-   var cons=conseiller(demandeTxt, dobPourConseil);
+   var cons;
+   try{ cons=conseiller(demandeTxt, dobPourConseil); }
+   catch(e){ cons={titre:'Ma réponse', texte:'Tu me demandes : « '+demandeTxt+' ». Réponse : vérifie les faits avant de trancher — est-ce juste pour toi et pour les autres, est-ce que tu peux l\'assumer demain et pas seulement ce soir, est-ce que ça te rapproche de la paix ou de la peur. Si les trois vont dans le même sens, la réponse est déjà là.', positif:true, fromBirth:false}; }
    ans.innerHTML='<b style="font-size:19px">'+cons.titre+'</b><br><br><span style="font-size:16px;line-height:1.65">'+cons.texte+'</span>';
    ans.className=''; ans.style.display='block'; ans.style.fontSize='16px'; ans.style.lineHeight='1.65';
-   ph.textContent=''; ph.style.display='none'; // petite phrase supprimée : plus de phrase sous la réponse
+   if(ph){ph.textContent=''; ph.style.display='none';}
    wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>'+(cons.fromBirth ? 'Réponse directe avec ta date de naissance enregistrée' : 'Réponse générale, sans date de naissance')+'</small>';
    const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
    h.push({r:(cons.positif?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
@@ -251,7 +251,7 @@ function demander(){
  },2000);
 }
 document.getElementById('ask').onclick=demander;
-document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';var dEl2=document.getElementById('demande'); if(dEl2){dEl2.style.display='block';} var dLab2=document.getElementById('demandeLabel'); if(dLab2){dLab2.style.display='block';}document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';document.getElementById('phrase').textContent='';document.getElementById('waiting').innerHTML='—';};
+document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';var dEl2=document.getElementById('demande'); if(dEl2){dEl2.style.display='block';} var dLab2=document.getElementById('demandeLabel'); if(dLab2){dLab2.style.display='block';}document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';var _ph=document.getElementById('phrase'); if(_ph){_ph.textContent='';}document.getElementById('waiting').innerHTML='—';};
 var _clearBtn=document.getElementById('clear'); if(_clearBtn){_clearBtn.onclick=function(){localStorage.removeItem('foi_hist');};}
 render();
 </script><script>
