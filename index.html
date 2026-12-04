@@ -24,9 +24,11 @@ small{color:#6b6250}
 .badge{font-weight:900}.badge.OUI{color:#b78a00}.badge.NON{color:#0369a1}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
 .dots{animation:pulse 1s infinite;font-size:28px;letter-spacing:6px;color:#ffc814}
+
+body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body.dark #offlineBox{background:#16294f;color:#e8ecf5;border-color:#2a3f66} body.dark small{color:#aab} body.dark #again{background:#16294f;color:#fff;border-color:#2a3f66} body.dark #installHint{color:#aab} body.dark header{background:#071426}
 </style></head>
 <body>
-<header><img src="icon-192.png" alt="Choisir en foi"><h1>Choisir en foi</h1><p>Garde ta question dans ton cœur. Clique. Reçois.</p></header>
+<header style="position:relative"><button id="themeBtn" style="position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:#ffc814;font-size:20px;cursor:pointer;z-index:10" title="Thème clair / sombre">🌙</button><img src="icon-192.png" alt="Choisir en foi"><h1>Choisir en foi</h1><p>Garde ta question dans ton cœur. Clique. Reçois.</p></header>
 <main>
 <div class="hint">Pense à ta question en silence.<br>Quand tu es prêt, clique ci-dessous.<br><small>La réponse est tirée au hasard, en toute foi.</small></div>
 <div id="card"><div id="waiting">—<br><span style="font-size:15px;opacity:.8">En attente de ta question…</span></div><div id="answer" style="display:none"></div><div id="phrase"></div></div>
@@ -69,6 +71,11 @@ document.getElementById('ask').onclick=demander;
 document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';document.getElementById('phrase').textContent='';document.getElementById('waiting').innerHTML='—<br><span style="font-size:15px;opacity:.8">Pense à ta nouvelle question…</span>';};
 document.getElementById('clear').onclick=()=>{localStorage.removeItem('foi_hist');render();};
 render();
+</script><script>
+const tb=document.getElementById('themeBtn');
+function applyTheme(){const d=localStorage.getItem('foi_theme')==='dark';document.body.classList.toggle('dark',d);tb.textContent=d?'☀️':'🌙';}
+tb.onclick=()=>{localStorage.setItem('foi_theme', document.body.classList.contains('dark')?'light':'dark');applyTheme();};
+applyTheme();
 </script><script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
 let deferred=null; const ib=document.getElementById('installBtn');
