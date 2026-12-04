@@ -36,7 +36,7 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 <header><div class="head-left"><img class="logo" src="logo-astre.png" alt="Astre"></div><div class="head-center"><h1>Choisir en foi</h1><div id="dateHeure" style="font-size:14px;font-weight:700;margin:4px 0 0">—</div></div><div class="head-right"><div id="topDob" style="flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px;box-sizing:border-box"><label for="dobOui" style="display:block;font-size:12px;font-weight:700">🎂 Naissance</label><input type="date" id="dobOui" style="width:100%;margin-top:4px;padding:8px;border:1px solid rgba(255,255,255,.5);border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0b1b3a"></div><button id="themeBtn" title="Theme">🌙</button></div></header>
 <main>
 
-<div id="card"><label id="demandeLabel" for="demande" style="display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="demande" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="waiting">—</div><div id="answer" style="display:none"></div><div id="phrase"></div><button id="ask">Recevoir mon conseil</button><button id="again" style="display:none" title="Effacer le conseil">←</button></div>
+<div id="card"><label id="demandeLabel" for="demande" style="display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="demande" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="waiting">—</div><div id="answer" style="display:none"></div><div id="phrase"></div><button id="ask">Recevoir ma réponse</button><button id="again" style="display:none" title="Effacer la réponse">←</button></div>
 
 <div style="margin-top:16px;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
 <h3 style="margin:0 0 6px;font-size:18px">J'ai besoin de réconfort 🤍</h3>
@@ -88,25 +88,44 @@ function domaineQuestion(q){
 // RAISONNEMENT PERSONNEL À PARTIR DE LA PRÉVISION : on analyse les mots de la question (humeur, action) + le domaine + les étoiles.
 function conseiller(q, dobTxt){
   var t=' '+q.toLowerCase()+' ';
-  // QUESTIONS SUR TA NAISSANCE = FAIT, PAS CONSEIL : si tu demandes le jour, la date, l'âge ou le signe de ta naissance,
-  // on répond directement avec ta date enregistrée en haut, pas avec un conseil de décision.
+  var joursFr = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var moisFr = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var auj = new Date();
+  var dateAuj = joursFr[auj.getDay()].charAt(0).toUpperCase()+joursFr[auj.getDay()].slice(1) + ' ' + auj.getDate() + ' ' + moisFr[auj.getMonth()] + ' ' + auj.getFullYear();
+  var heureAuj = ('0'+auj.getHours()).slice(-2)+'h'+('0'+auj.getMinutes()).slice(-2);
+  var hashQ=0; for(var hi=0;hi<t.length;hi++){ hashQ=((hashQ*31)+t.charCodeAt(hi))>>>0; }
+  function rep(titre, texte, positif){ return {titre:titre, texte:texte, positif:positif!==false, fromBirth:false}; }
+
+  // ---- FAITS SUR AUJOURD'HUI : date, jour, heure, mois, année (calculés sur ton appareil) ----
+  var estAuj = /aujourd|quel jour.*sommes|quel jour.*on est|quelle date|quelle heure|quel mois|quelle ann|nous sommes.*quel|on est.*quel/.test(t);
+  if(estAuj){
+    if(/heure/.test(t)){
+      return rep('Il est '+heureAuj, 'Tu me demandes : « '+q+' ». Sur ton appareil, il est '+heureAuj+', le '+dateAuj+'.', true);
+    }
+    if(/mois/.test(t)){
+      return rep('Nous sommes en '+moisFr[auj.getMonth()]+' '+auj.getFullYear(), 'Tu me demandes : « '+q+' ». Nous sommes en '+moisFr[auj.getMonth()]+' '+auj.getFullYear()+', le '+dateAuj+'.', true);
+    }
+    if(/ann/.test(t)){
+      return rep('Nous sommes en '+auj.getFullYear(), 'Tu me demandes : « '+q+' ». Nous sommes en '+auj.getFullYear()+', le '+dateAuj+'.', true);
+    }
+    return rep('Nous sommes le '+dateAuj, 'Tu me demandes : « '+q+' ». Nous sommes le '+dateAuj+'. Il est '+heureAuj+' sur ton appareil.', true);
+  }
+
+  // ---- FAITS SUR TA NAISSANCE : jour, date, âge, signe (avec ta date enregistrée en haut) ----
   var estNaissance = /naissance|anniversaire|suis-je n|suis je n|quel age|quel âge|quel signe|mon signe|date de naissance|quand suis-je n|quand est mon anniversaire/.test(t);
   if(estNaissance){
     var dob = (dobTxt||'').trim();
     if(!dob){
-      return {titre:'Mon conseil : mets ta date de naissance en haut', texte:'Tu me demandes : « '+q+' ». Pour te répondre, j’ai besoin de ta date de naissance. Mets-la dans le champ en haut, à côté du bouton de thème, puis repose ta question. Elle restera enregistrée, tu n’auras pas à la remettre.', positif:true, fromBirth:true};
+      return {titre:'Mets ta date de naissance en haut', texte:'Tu me demandes : « '+q+' ». Pour te répondre, j\u2019ai besoin de ta date de naissance. Mets-la dans le champ en haut, à côté du bouton de thème, puis repose ta question. Elle restera enregistrée.', positif:true, fromBirth:true};
     }
     var parts = dob.indexOf('/')>=0 ? dob.split('/') : dob.split('-');
     var j, m, an;
     if(dob.indexOf('/')>=0){ j=parseInt(parts[0],10); m=parseInt(parts[1],10); an=parseInt(parts[2],10); }
     else { an=parseInt(parts[0],10); m=parseInt(parts[1],10); j=parseInt(parts[2],10); }
     var d = new Date(an, m-1, j);
-    var joursFr = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-    var moisFr = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     var jour = joursFr[d.getDay()];
-    var jourMaj = jour.charAt(0).toUpperCase() + jour.slice(1);
-    var dateLongue = jourMaj + ' ' + j + ' ' + moisFr[m-1] + ' ' + an;
-    var auj = new Date(); var age = auj.getFullYear()-an; if(auj.getMonth()+1<m || (auj.getMonth()+1===m && auj.getDate()<j)){ age--; }
+    var dateLongue = jour.charAt(0).toUpperCase()+jour.slice(1) + ' ' + j + ' ' + moisFr[m-1] + ' ' + an;
+    var age = auj.getFullYear()-an; if(auj.getMonth()+1<m || (auj.getMonth()+1===m && auj.getDate()<j)){ age--; }
     var s = signeZodiaque(j,m); var signeNom=s[0]; var signeSym=s[1];
     if(/quel age|quel âge|age ai-je|âge ai-je/.test(t)){
       return {titre:'Tu as '+age+' ans', texte:'Tu me demandes : « '+q+' ». Tu es né le '+dateLongue+', donc tu as '+age+' ans. Ton signe est '+signeNom+' '+signeSym+'.', positif:true, fromBirth:true};
@@ -117,77 +136,100 @@ function conseiller(q, dobTxt){
     return {titre:'Tu es né le '+dateLongue, texte:'Tu me demandes : « '+q+' ». Ta date de naissance est le '+dateLongue+'. Tu as '+age+' ans et ton signe est '+signeNom+' '+signeSym+'.', positif:true, fromBirth:true};
   }
 
-  var hashQ=0; for(var hi=0;hi<t.length;hi++){ hashQ=((hashQ*31)+t.charCodeAt(hi))>>>0; }
-  var nuances=[
-    'Ne cherche pas la réponse parfaite : cherche celle qui te rend la paix.',
-    'Tu as déjà fait le plus dur : poser la question honnêtement.',
-    'Écoute ce que ton cœur te dit quand tu relis ta question : il sait déjà.',
-    'Si tu hésites, c\u2019est que ton cœur n\u2019a pas encore dit son dernier mot.',
-    'Une bonne décision, c\u2019est celle que tu peux assumer demain matin.',
-    'Prends le temps de respirer avant de décider : la précipitation est rarement bonne conseillère.'
+  // ---- FAITS DE CONNAISSANCE GÉNÉRALE (base vérifiée, pas d'invention) ----
+  var savoir = [
+    [/capitale.*madagascar|madagascar.*capitale/, 'La capitale de Madagascar', 'La capitale de Madagascar est Antananarivo. C\u2019est aussi la plus grande ville du pays.'],
+    [/capitale.*france|france.*capitale/, 'La capitale de la France', 'La capitale de la France est Paris.'],
+    [/capitale.*sénégal|capitale.*senegal/, 'La capitale du Sénégal', 'La capitale du Sénégal est Dakar.'],
+    [/capitale.*côte.*ivoire|capitale.*cote.*ivoire/, 'La capitale de la Côte d\u2019Ivoire', 'La capitale officielle de la Côte d\u2019Ivoire est Yamoussoukro, mais Abidjan reste la capitale économique et la plus grande ville.'],
+    [/plus grand.*océan|plus grand.*ocean/, 'Le plus grand océan', 'Le plus grand océan est l\u2019océan Pacifique. Il couvre environ un tiers de la surface de la Terre.'],
+    [/plus grand.*désert|plus grand.*desert/, 'Le plus grand désert chaud', 'Le plus grand désert chaud est le Sahara, en Afrique. Le plus grand désert du monde, en comptant les déserts froids, est l\u2019Antarctique.'],
+    [/plus haute.*montagne|plus haut.*montagne|everest/, 'La plus haute montagne', 'La plus haute montagne du monde est l\u2019Everest, 8 849 mètres, à la frontière entre le Népal et la Chine.'],
+    [/planète.*proche.*soleil|planete.*proche.*soleil/, 'La planète la plus proche du Soleil', 'La planète la plus proche du Soleil est Mercure.'],
+    [/planète.*grande|planete.*grande|plus grande.*planète|plus grande.*planete/, 'La plus grande planète', 'La plus grande planète du système solaire est Jupiter.'],
+    [/combien.*jours.*année|combien.*jours.*annee/, 'Les jours d\u2019une année', 'Une année compte 365 jours, et 366 jours les années bissextiles, tous les 4 ans.'],
+    [/combien.*continents/, 'Les continents', 'On compte généralement 7 continents : Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe et Océanie.'],
+    [/eau.*bout|à quelle.*bout|ebullition/, 'L\u2019ébullition de l\u2019eau', 'Au niveau de la mer, l\u2019eau bout à 100 °C. En altitude, elle bout à une température plus basse.'],
+    [/combien.*heures.*jour/, 'Les heures d\u2019un jour', 'Un jour compte 24 heures.'],
+    [/tamatave.*capitale|toamasina.*capitale/, 'Toamasina (Tamatave)', 'Toamasina, qu\u2019on appelle aussi Tamatave, est la capitale de la région Atsinanana, à l\u2019est de Madagascar, et le principal port du pays.'],
+    [/foulpointe|mahavelona/, 'Foulpointe (Mahavelona)', 'Foulpointe, aussi appelée Mahavelona, est une station balnéaire au nord de Toamasina, sur la côte est de Madagascar.'],
+    [/capitale.*japon|japon.*capitale/, 'La capitale du Japon', 'La capitale du Japon est Tokyo.'],
+    [/capitale.*états-unis|capitale.*etats-unis|capitale.*amérique|capitale.*amerique/, 'La capitale des États-Unis', 'La capitale des États-Unis est Washington. New York est la plus grande ville, mais pas la capitale.'],
+    [/capitale.*angleterre|capitale.*royaume-uni|capitale.*royaume uni/, 'La capitale du Royaume-Uni', 'La capitale du Royaume-Uni est Londres.'],
+    [/capitale.*allemagne/, 'La capitale de l\u2019Allemagne', 'La capitale de l\u2019Allemagne est Berlin.'],
+    [/capitale.*espagne/, 'La capitale de l\u2019Espagne', 'La capitale de l\u2019Espagne est Madrid.'],
+    [/capitale.*italie/, 'La capitale de l\u2019Italie', 'La capitale de l\u2019Italie est Rome.'],
+    [/capitale.*canada/, 'La capitale du Canada', 'La capitale du Canada est Ottawa. Toronto est la plus grande ville, mais pas la capitale.'],
+    [/capitale.*brésil|capitale.*bresil/, 'La capitale du Brésil', 'La capitale du Brésil est Brasilia. Rio de Janeiro est l\u2019ancienne capitale.'],
+    [/capitale.*chine/, 'La capitale de la Chine', 'La capitale de la Chine est Pékin.'],
+    [/capitale.*inde/, 'La capitale de l\u2019Inde', 'La capitale de l\u2019Inde est New Delhi.'],
+    [/capitale.*russie/, 'La capitale de la Russie', 'La capitale de la Russie est Moscou.'],
+    [/capitale.*égypte|capitale.*egypte/, 'La capitale de l\u2019Égypte', 'La capitale de l\u2019Égypte est Le Caire.'],
+    [/capitale.*maroc/, 'La capitale du Maroc', 'La capitale du Maroc est Rabat. Casablanca est la plus grande ville, mais pas la capitale.'],
+    [/capitale.*algérie|capitale.*algerie/, 'La capitale de l\u2019Algérie', 'La capitale de l\u2019Algérie est Alger.'],
+    [/capitale.*tunisie/, 'La capitale de la Tunisie', 'La capitale de la Tunisie est Tunis.'],
+    [/capitale.*afrique du sud|capitale.*afrique du Sud/, 'La capitale de l\u2019Afrique du Sud', 'La capitale administrative de l\u2019Afrique du Sud est Pretoria. Le Cap est la capitale législative, Bloemfontein la capitale judiciaire.'],
+    [/capitale.*maurice|capitale.*île maurice|capitale.*ile maurice/, 'La capitale de l\u2019île Maurice', 'La capitale de l\u2019île Maurice est Port-Louis.'],
+    [/capitale.*comores/, 'La capitale des Comores', 'La capitale des Comores est Moroni.'],
+    [/capitale.*séchelles|capitale.*seychelles/, 'La capitale des Seychelles', 'La capitale des Seychelles est Victoria.'],
+    [/capitale.*réunion|capitale.*reunion/, 'La capitale de La Réunion', 'La capitale de La Réunion est Saint-Denis.'],
   ];
-  var nuance = nuances[hashQ % nuances.length];
-  var ouverture = q ? 'Tu me demandes : \u00ab '+q+' \u00bb. ' : '';
-  var humeur = /pas en bonne humeur|mauvaise humeur|triste|déprim|énerv|colère|peur|stress|anxieu|inquiet|fatigu|épuis|cœur lourd|décourag/.test(t);
+  for(var si=0; si<savoir.length; si++){
+    if(savoir[si][0].test(t)){
+      return rep(savoir[si][1], 'Tu me demandes : « '+q+' ». Réponse : '+savoir[si][2], true);
+    }
+  }
+
+  // ---- QUESTIONS DE DÉCISION : réponse par les FAITS, pas de conseil ----
+  var humeur = /pas en bonne humeur|mauvaise humeur|triste|déprim|énerv|colère|peur|stress|anxieu|inquiet|fatigu|épuis|coeur lourd|décourag/.test(t);
   var sortir = /sortir|sortie|partir|voyager|voir |rendez-vous|aller /.test(t);
   var rester = /rester|ne pas sortir|annuler|reporter|remettre/.test(t);
   var accepter = /accepter|dire oui|prendre |choisir|signer|acheter|commencer/.test(t);
-  var refuser = /refuser|dire non|quitter|rompre|demissionner|arreter/.test(t);
-  var parler = /parler|dire |appeler|pardonner|excuser|expliquer|avouer|ecrire/.test(t);
-  var argent = /argent|payer|dette|pret|emprunter|investir|acheter|vendre|travail|salaire|emploi|boulot|affaire|business/.test(t);
-  var amour = /amour|aimer|couple|mariage|femme|homme|copain|copine|mari|epouse|amoureux|relation/.test(t);
-  var santé = /santé|malade|douleur|fatigu|dormir|manger|sport|médecin|hôpital/.test(t);
-  var analyse='', conseil='', positif=true, titre='';
-  if(humeur && sortir){
-    analyse = 'Ta mauvaise humeur est réelle, mais rester enfermé la nourrit souvent. Bouger un peu, voir un visage ami, prendre l\u2019air : ce sont des moyens simples et reconnus pour faire baisser la tension et y voir plus clair.';
-    conseil = 'Conseil : sors, mais court et léger. Une petite marche, un endroit calme, une personne douce, puis rentre tot. Si après 20 minutes ca ne va toujours pas, rentre sans culpabilité.';
-    titre='Mon conseil : sors, doucement'; positif=true;
-  } else if(humeur){
-    analyse = 'Quand le cœur est lourd, ce n\u2019est pas le moment de prendre une grande décision. La fatigue, le stress et la tristesse déforment le jugement. Le plus sage, c\u2019est de te ménager d\u2019abord, puis de décider a tête reposée.';
-    conseil = 'Conseil : aujourd\u2019hui, choisis le plus doux. Repos, eau, une marche courte, une parole tendre envers toi-même. Ecris ce qui pèse, puis dors dessus. Si la question est toujours la demain, avec un cœur plus calme, alors decide.';
-    titre='Mon conseil : repose-toi, puis decide'; positif=false;
-  } else if(sortir){
-    analyse = 'Sortir fait du bien dans la plupart des cas : bouger, voir du monde, changer d\u2019air. Mais une sortie réussie, c\u2019est une sortie qui respecté ton énergie : ni trop longue, ni avec les mauvaises personnes, ni pour fuir un probleme qu\u2019il faudra regler en rentrant.';
-    conseil = 'Conseil : vas-y, mais avec un cadre simple. Choisis l\u2019endroit, la personne et l\u2019heure de retour a l\u2019avance. Profite, puis garde un moment de calme pour toi après.';
-    titre='Mon conseil : oui, sors avec un cadre'; positif=true;
-  } else if(rester){
-    analyse = 'Rester peut être sage si tu as vraiment besoin de repos, ou une fuite si c\u2019est la peur qui decide. La difference : après un vrai repos, tu te sens plus fort ; après une fuite, tu te sens plus coupable.';
-    conseil = 'Conseil : si tu restes, que ce soit par choix, pas par peur. Repose-toi vraiment. Si c\u2019est la peur, tente une petite sortie courte.';
-    titre='Mon conseil : reste par choix, pas par peur'; positif=false;
-  } else if(accepter){
-    analyse = 'Accepter, c\u2019est s\u2019engager. Avant de dire oui, trois questions simples : est-ce que ca respecté mes valeurs ? est-ce que je peux l\u2019assumer dans la duree ? qu\u2019est-ce que je perds si je dis oui ? Si les trois réponses sont claires, le oui est solide.';
-    conseil = 'Conseil : ne dis pas oui dans la précipitation. Demande un delai, relis les conditions, demande l\u2019avis d\u2019une personne de confiance. Puis dis oui avec des conditions claires, ecrites si possible.';
-    titre='Mon conseil : oui, mais après réflexion'; positif=true;
-  } else if(refuser){
-    analyse = 'Refuser n\u2019est pas être méchant, c\u2019est protéger ton temps, ton énergie et ta paix. Mais il faut distinguer : refuser par sagesse ou refuser par peur. La peur passe, le regret d\u2019un refus sage ne passe pas.';
-    conseil = 'Conseil : demande-toi : est-ce ma peur ou ma sagesse ? Si c\u2019est la peur, tente un petit oui. Si c\u2019est ta sagesse, dis non avec douceur, sans trop te justifier.';
-    titre='Mon conseil : dis non avec douceur, si c\u2019est juste'; positif=false;
-  } else if(parler){
-    analyse = 'Parler guerit beaucoup de choses, a condition de parler pour dire la vérité, pas pour blesser. Une parole sincere, courte, au bon moment, vaut mieux qu\u2019un long débat quand on est énervé.';
-    conseil = 'Conseil : parle, mais court et doux. Une phrase sincere, sans accuser : Voila ce que je ressens, voila ce que j\u2019aimerais. Choisis le bon moment, puis ecoûte.';
-    titre='Mon conseil : oui, parle avec douceur'; positif=true;
-  } else if(argent){
-    analyse = 'Pour l\u2019argent et le travail, la regle generale est simple : ne decide jamais sous l\u2019émotion. Compte, compare, vérifie. Un bon choix financier, c\u2019est celui que tu comprends et que tu peux assumer même si ca tourne moins bien que prévu.';
-    conseil = 'Conseil : avant de décider, Écris les chiffres : combien ca coûte, combien ca rapporte, combien de temps ca dure. Demande un deuxième avis, lis les petites lignes, et ne signe rien le jour même.';
-    titre='Mon conseil : compte, vérifie, puis decide'; positif=true;
-  } else if(amour){
-    analyse = 'En amour, la bonne question n\u2019est pas est-ce parfait ?, mais est-ce que je me sens respecté, en paix et libre d\u2019être moi-même ? L\u2019amour vrai ne te demande pas de te trahir, ni de vivre dans la peur.';
-    conseil = 'Conseil : regarde les actes, pas seulement les paroles. Est-ce que l\u2019autre te respecté, t\u2019ecoûte, fait des efforts ? Si oui, avance doucement et dis ce que tu ressens. Si non, protège ton cœur.';
-    titre='Mon conseil : regarde les actes, pas les paroles'; positif=true;
-  } else if(santé){
-    analyse = 'Pour la santé, le corps parle avant de crier. Écoute-le : fatigue, douleur, manque de sommeil, ce sont des signaux, pas des faiblesses. Et pour une vraie question de santé, la meilleure réponse reste celle d\u2019un professionnel qui te voit.';
-    conseil = 'Conseil : repose-toi, bois, mange simplement, marche un peu. Si ca dure, si ca s\u2019aggrave, ou si tu as peur, va voir un médecin.';
-    titre='Mon conseil : ecoûte ton corps, consulte si besoin'; positif=true;
-  } else if(q){
-    analyse = 'Pour décider, utilise trois critères simples : est-ce juste pour toi et pour les autrès ? est-ce que tu peux l\u2019assumer demain, pas seulement ce soir ? est-ce que ca te rapproche de la paix ou de la peur ? Si les trois réponses vont dans le même sens, tu as déjà ta réponse.';
-    conseil = 'Conseil : avance petit a petit. Fais le premier pas le plus simple, observe, puis ajuste. Tu n\u2019as pas besoin de tout regler aujourd\u2019hui.';
-    titre='Mon conseil : avance petit a petit'; positif=true;
-  } else {
-    analyse = 'Tu n\u2019as pas ecrit ta question, mais ton cœur la connait. Pose-la-toi doucement : qu\u2019est-ce qui me pèse le plus en ce moment ?';
-    conseil = 'Conseil : prends un moment de calme, respire, puis Écris ta question ici. Tu auras une réponse claire, pensee pour ta situation.';
-    titre='Mon conseil : Écris ta question, ton cœur sait'; positif=true;
+  var refuser = /refuser|dire non|quitter|rompre|démissionner|arrêter/.test(t);
+  var parler = /parler|dire |appeler|pardonner|excuser|expliquer|avouer|écrire/.test(t);
+  var argent = /argent|payer|dette|prêt|emprunter|investir|acheter|vendre|travail|salaire|emploi|boulot|affaire|business/.test(t);
+  var amour = /amour|aimer|couple|mariage|femme|homme|copain|copine|mari|épouse|amoureux|relation/.test(t);
+  var sante = /santé|malade|douleur|dormir|manger|sport|médecin|hôpital/.test(t);
+  var ouv = q ? 'Tu me demandes : « '+q+' ». ' : '';
+  // Question factuelle inconnue : ne pas inventer, le dire honnêtement.
+  var estFactuelle = /quel|quelle|combien|capitale|où|quand|qui est|pourquoi|comment|est-ce que.*est/.test(t);
+  if(estFactuelle && !humeur && !sortir && !rester && !accepter && !refuser && !parler && !argent && !amour && !sante){
+    return rep('Je ne connais pas ce fait avec certitude', ouv+'Réponse honnête : je ne connais pas ce fait avec certitude, et je ne veux pas inventer une réponse. Cette appli répond aux faits qu’elle peut vérifier : la date et l’heure d’aujourd’hui, ta date de naissance enregistrée, ton âge, ton signe, et une base de connaissances générales. Pour ce fait-là, vérifie-le sur une source fiable.', false);
   }
-  return {titre:titre, texte: ouverture + analyse + ' ' + conseil + ' ' + nuance, positif:positif};
+  if(humeur && sortir){
+    return rep('Sortir peut t\u2019aider, à condition de rester court', ouv+'Faits : quand on est de mauvaise humeur, rester enfermé entretient souvent la rumination. Bouger, prendre l\u2019air et voir un visage ami font baisser la tension. Mais une sortie trop longue ou avec les mauvaises personnes fatigue davantage. Réponse : oui, sors, mais court et léger — une marche, un endroit calme, puis rentre tôt. Si après 20 minutes ça ne va toujours pas, rentrer est aussi un fait normal, pas un échec.', true);
+  }
+  if(humeur){
+    return rep('Ton état actuel fausse le jugement', ouv+'Faits : la fatigue, le stress et la tristesse déforment la façon dont on voit une situation : on voit tout en noir, ou on veut tout régler d\u2019un coup. Une décision prise dans cet état est souvent regrettée le lendemain. Réponse : ne tranche pas aujourd\u2019hui. Repose-toi, écris ce qui pèse, dors dessus. Si la question est toujours là demain avec un coeur plus calme, alors tranche.', false);
+  }
+  if(sortir){
+    return rep('Oui, avec un cadre précis', ouv+'Faits : sortir change d\u2019air, fait bouger le corps et rompt la rumination. Mais une sortie sans cadre — trop longue, trop tard, avec les mauvaises personnes — coûte plus d\u2019énergie qu\u2019elle n\u2019en donne. Réponse : oui, mais avec l\u2019endroit, la personne et l\u2019heure de retour décidés à l\u2019avance.', true);
+  }
+  if(rester){
+    return rep('Rester n\u2019est juste que si c\u2019est un vrai repos', ouv+'Faits : un vrai repos rend plus fort le lendemain. Une fuite, elle, laisse la culpabilité et le problème intact. La différence se voit après : repos = plus fort, fuite = plus coupable. Réponse : si tu restes, que ce soit pour un vrai repos. Si c\u2019est la peur qui te retient, une petite sortie courte vaut mieux.', false);
+  }
+  if(accepter){
+    return rep('Vérifie trois faits avant de dire oui', ouv+'Faits : un oui engage. Avant de le donner, il faut trois faits vérifiés : les conditions exactes, ce que ça te coûte en temps et en argent, et ce que tu perds si tu dis oui. Si un des trois est flou, le oui n\u2019est pas solide. Réponse : ne dis pas oui tant qu\u2019un fait manque. Demande le délai, relis les conditions, puis décide.', true);
+  }
+  if(refuser){
+    return rep('Un non est juste s\u2019il protège un fait réel', ouv+'Faits : refuser protège ton temps, ton énergie et ta paix quand la demande te met vraiment en danger ou te trahit. Mais refuser par peur — peur d\u2019échouer, peur de déplaire — laisse un regret, parce que la peur passe. Réponse : distingue les deux. Si c\u2019est la peur, tente un petit oui. Si c\u2019est un fait réel, dis non, simplement, sans trop te justifier.', false);
+  }
+  if(parler){
+    return rep('Oui, parler règle les faits, pas le silence', ouv+'Faits : le silence laisse chacun imaginer le pire. Une parole vraie, courte et au bon moment, permet de vérifier les faits au lieu de les supposer. Un long débat quand on est énervé, lui, aggrave les faits. Réponse : oui, parle. Une phrase vraie, sans accuser, au bon moment, puis écoute.', true);
+  }
+  if(argent){
+    return rep('Ne décide jamais sans les chiffres', ouv+'Faits : une décision d\u2019argent se vérifie avec des chiffres, pas avec l\u2019émotion. Il faut trois faits : combien ça coûte, combien ça rapporte, combien de temps ça dure. Si tu ne peux pas répondre aux trois, le fait manque. Réponse : écris les chiffres, demande un deuxième avis, lis les petites lignes, et ne signe rien le jour même.', true);
+  }
+  if(amour){
+    return rep('Regarde les actes, ce sont les seuls faits', ouv+'Faits : les paroles promettent, les actes prouvent. En amour, les faits qui comptent sont : est-ce que l\u2019autre te respecte, t\u2019écoute, fait des efforts dans la durée. Si ces faits sont là, la relation est solide. S\u2019ils manquent depuis longtemps, aucune parole ne les remplace. Réponse : juge sur les actes, pas sur les paroles.', true);
+  }
+  if(sante){
+    return rep('Ton corps donne des faits, écoute-les', ouv+'Faits : fatigue, douleur, manque de sommeil sont des signaux du corps, pas des faiblesses. Un fait qui dure, qui s\u2019aggrave ou qui fait peur doit être vu par un médecin — une application ne peut pas examiner. Réponse : repose-toi, bois, mange simplement, marche un peu. Si ça dure ou s\u2019aggrave, va voir un médecin.', true);
+  }
+  if(q){
+    return rep('Vérifie les faits avant de trancher', ouv+'Faits : pour trancher, il faut trois faits vérifiés : est-ce juste pour toi et pour les autres, est-ce que tu peux l\u2019assumer demain et pas seulement ce soir, est-ce que ça te rapproche de la paix ou de la peur. Si les trois vont dans le même sens, la réponse est déjà là. Réponse : fais le premier pas le plus simple, observe le fait, puis ajuste. Tu n\u2019as pas besoin de tout régler aujourd\u2019hui.', true);
+  }
+  return rep('Écris ta question', 'Tu n\u2019as pas écrit ta question. Écris-la ici : tu auras une réponse sur les faits, pas un conseil.', true);
 }
 function demander(){
  const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase');
