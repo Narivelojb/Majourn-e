@@ -35,6 +35,15 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 <div id="card"><div id="waiting">—<br><span style="font-size:15px;opacity:.8">En attente de ta question…</span></div><div id="answer" style="display:none"></div><div id="phrase"></div></div>
 <button id="ask">Recevoir ma réponse</button>
 <button id="again" style="display:none">Demander à nouveau</button>
+
+<div style="margin-top:26px;text-align:left;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
+<h3 style="margin:0 0 10px;font-size:18px">Prévision du jour ✨</h3>
+<label style="font-size:14px">Ta date de naissance</label>
+<input id="dob" type="date" style="display:block;width:100%;margin:8px 0 10px;padding:12px;border:1px solid #e8ddc0;border-radius:12px;font-size:16px;background:#fff;color:#0b1b3a">
+<button id="prevBtn" style="background:#0b1b3a;color:#fff;width:100%">Voir ma prévision du jour</button>
+<div id="prevResult" style="margin-top:14px;display:none"></div>
+<small style="display:block;margin-top:10px">Prévision d'inspiration, à recevoir avec foi — pas une certitude.</small>
+</div>
 <div class="hist"><h3>Historique</h3><div id="list"><small>Aucune réponse pour l'instant.</small></div><button id="clear" style="background:none;color:#888;font-size:13px;padding:8px">Effacer l'historique</button></div>
 <div id="offlineBox" style="margin-top:18px;background:#fff;border:1px solid #e8ddc0;border-radius:14px;padding:12px;font-size:14px">📶 <span id="netStatus">Vérification…</span><br><small>Installe l'appli une fois, elle marchera ensuite sans internet.</small></div>
 <button id="installBtn" style="display:none;background:#0b1b3a;color:#fff;width:100%;margin-top:12px">⬇️ Télécharger / Installer l'appli</button>
@@ -78,6 +87,43 @@ function applyTheme(){const d=localStorage.getItem('foi_theme')==='dark';documen
 tb.onclick=()=>{localStorage.setItem('foi_theme', document.body.classList.contains('dark')?'light':'dark');applyTheme();};
 applyTheme();
 </script><script>
+
+// --- PREVISION DU JOUR ---
+function signeZodiaque(j,m){
+  const signes=[["Capricorne","♑"],["Verseau","♒"],["Poissons","♓"],["Bélier","♈"],["Taureau","♉"],["Gémeaux","♊"],["Cancer","♋"],["Lion","♌"],["Vierge","♍"],["Balance","♎"],["Scorpion","♏"],["Sagittaire","♐"]];
+  const limites=[20,19,21,20,21,22,23,23,23,23,22,22];
+  // limites = jour où le signe change : ex. Verseau commence le 20 janvier
+  let idx=m-1; if(j>=limites[m-1]) idx=m%12;
+  // Cas spécial : janvier avant le 20 = Capricorne, etc. géré par le tableau ci-dessous
+  const table=[[["Capricorne","♑"],19],["Verseau","♒",18],["Poissons","♓",20],["Bélier","♈",19],["Taureau","♉",20],["Gémeaux","♊",20],["Cancer","♋",22],["Lion","♌",22],["Vierge","♍",22],["Balance","♎",22],["Scorpion","♏",21],["Sagittaire","♐",21],["Capricorne","♑",31]];
+  return table[m-1];
+}
+function etoiles(n){return "★".repeat(n)+"☆".repeat(5-n);}
+function voirPrevision(){
+  const dob=document.getElementById('dob').value;
+  const res=document.getElementById('prevResult');
+  if(!dob){res.style.display='block';res.innerHTML='<b>Mets ta date de naissance d'abord.</b>';return;}
+  localStorage.setItem('foi_dob',dob);
+  const parts=dob.split('-'); const j=parseInt(parts[2],10); const m=parseInt(parts[1],10);
+  const s=signeZodiaque(j,m); const nom=s[0], sym=s[1];
+  const auj=new Date();
+  const jourAnnee=Math.floor((auj-new Date(auj.getFullYear(),0,0))/86400000);
+  const graine=jourAnnee + nom.length*7 + j;
+  const amour=["Le coeur s'ouvre : dis ce que tu retiens depuis longtemps.","Une parole douce aujourd'hui peut tout changer.","Écoute avant de répondre, l'amour se joue dans la patience.","Quelqu'un pense à toi en silence."];
+  const travail=["Une porte s'ouvre si tu oses demander.","Ne précipite rien : vérifie deux fois avant de signer.","Ton sérieux est remarqué, continue sans te vanter.","Un petit effort aujourd'hui paie dans les prochains jours."];
+  const sante=["Dors plus tôt ce soir, ton corps te le rendra.","Bois de l'eau, marche un peu, respire lentement.","Ne force pas : ménage ton énergie pour l'essentiel.","Une pause de 10 minutes te fera plus de bien qu'une heure de course."];
+  const foi=["Confie ce que tu ne contrôles pas, et avance sur ce que tu peux faire.","La paix vient quand tu lâches ce qui pèse.","Aujourd'hui, choisis un mot : patience.","Reste fidèle à ce que ton coeur sait déjà."];
+  const pick=(arr)=>arr[graine%arr.length];
+  const n1=3+(graine%3), n2=3+((graine+1)%3), n3=3+((graine+2)%3);
+  res.style.display='block';
+  res.innerHTML='<div style="background:#0b1b3a;color:#fff;border-radius:14px;padding:14px;text-align:center"><div style="font-size:34px">'+sym+'</div><b style="font-size:20px">'+nom+'</b><br><small style="color:#fff;opacity:.85">'+auj.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</small></div>'
+  +'<div style="margin-top:12px;font-size:15px;line-height:1.6"><b>❤️ Amour</b> '+etoiles(n1)+'<br>'+pick(amour)+'<br><br><b>💼 Travail / Argent</b> '+etoiles(n2)+'<br>'+pick(travail)+'<br><br><b>💪 Santé / Énergie</b> '+etoiles(n3)+'<br>'+pick(sante)+'<br><br><b>🙏 Conseil de foi</b><br>'+pick(foi)+'</div>';
+}
+document.getElementById('prevBtn').onclick=voirPrevision;
+const savedDob=localStorage.getItem('foi_dob'); if(savedDob){document.getElementById('dob').value=savedDob;}
+// CSS mode sombre pour la nouvelle carte
+const stylePrev=document.createElement('style'); stylePrev.textContent='body.dark #prevResult, body.dark #dob{background:#16294f !important;color:#fff !important;border-color:#2a3f66 !important}'; document.head.appendChild(stylePrev);
+
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
 let deferred=null; const ib=document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.style.display='block';});

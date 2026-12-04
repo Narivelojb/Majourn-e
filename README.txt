@@ -1,9 +1,13 @@
-CHOISIR EN FOI - ZIP PROPRE
+CHOISIR EN FOI - AVEC PREVISION DU JOUR
 
 1. Supprime TOUT l'ancien dossier + l'ancienne appli installee.
 2. Dezippe CE zip dans un dossier VIDE.
-3. Ouvre index.html : en haut a droite, juste une petite pastille ronde transparente avec la lune, sans bande jaune, sans mot.
-4. GitHub : upload TOUS les fichiers, Settings > Pages > Branch main > Save.
+3. Ouvre index.html.
 
-Bouton theme : icone seule (lune / soleil), petit rond transparent 38px en haut a droite.
+Nouveau : section 'Prevision du jour' -> champ date de naissance -> bouton 'Voir ma prevision du jour' -> signe + Amour / Travail / Sante / Conseil de foi.
+La date reste enregistree.
+
+Bouton theme : petite pastille ronde transparente avec lune / soleil, sans bande jaune, sans mot.
 Rien d'autre n'a ete modifie.
+
+GitHub : upload TOUS les fichiers, Settings > Pages > Branch main > Save.
