@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Choisir en foi — Oui ou Non — SANS BANDE v2</title>
+<title>Choisir en foi — Oui ou Non</title>
 <link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1b3a">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f2e7;color:#0b1b3a;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-header{width:100%;background:#0b1b3a;color:#fff;padding:18px 16px 14px;text-align:center}
+header{width:100%;position:relative;background:#0b1b3a;color:#fff;padding:18px 16px 14px;text-align:center}
 header img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 header h1{margin:8px 0 2px;font-size:26px}header p{margin:0;opacity:.85;font-size:14px}
 main{width:100%;max-width:480px;padding:22px 18px 40px;text-align:center;flex:1}
@@ -16,7 +16,7 @@ main{width:100%;max-width:480px;padding:22px 18px 40px;text-align:center;flex:1}
 #phrase{margin-top:14px;font-size:18px;line-height:1.5;min-height:54px}
 #waiting{font-size:18px;opacity:.9}
 button{border:0;cursor:pointer;border-radius:999px;padding:16px 28px;font-size:18px;font-weight:800}
-#themeBtn{width:auto !important;max-width:60px !important;min-width:0 !important;padding:6px 10px !important;font-size:14px !important;margin:0 !important;box-shadow:none !important;background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.6) !important;display:inline-block !important}
+#themeBtn{position:absolute;top:10px;right:10px;width:38px !important;height:38px !important;min-width:0 !important;background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.6) !important;border-radius:50% !important;padding:0 !important;font-size:17px !important;margin:0 !important;box-shadow:none !important;display:inline-block !important}
 #ask{background:#ffc814;color:#0b1b3a;width:100%;margin-top:18px;box-shadow:0 8px 20px rgba(255,200,20,.35)}
 #again{background:#fff;color:#0b1b3a;border:2px solid #0b1b3a;margin-top:12px}
 small{color:#6b6250}
@@ -29,7 +29,7 @@ small{color:#6b6250}
 body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body.dark #offlineBox{background:#16294f;color:#e8ecf5;border-color:#2a3f66} body.dark small{color:#aab} body.dark #again{background:#16294f;color:#fff;border-color:#2a3f66} body.dark #installHint{color:#aab} body.dark header{background:#071426}
 </style></head>
 <body>
-<header style="position:relative"><button id="themeBtn" style="position:absolute;top:10px;right:10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;cursor:pointer">🌙</button><img src="icon-192.png" alt="Choisir en foi"><h1>Choisir en foi</h1><p>Garde ta question dans ton cœur. Clique. Reçois.</p><small style="opacity:.6">v2 sans bande</small></header>
+<header><button id="themeBtn" title="Theme">🌙</button><img src="icon-192.png" alt="Choisir en foi"><h1>Choisir en foi</h1><p>Garde ta question dans ton coeur. Clique. Recois.</p></header>
 <main>
 <div class="hint">Pense à ta question en silence.<br>Quand tu es prêt, clique ci-dessous.<br><small>La réponse est tirée au hasard, en toute foi.</small></div>
 <div id="card"><div id="waiting">—<br><span style="font-size:15px;opacity:.8">En attente de ta question…</span></div><div id="answer" style="display:none"></div><div id="phrase"></div></div>
@@ -78,7 +78,7 @@ function applyTheme(){const d=localStorage.getItem('foi_theme')==='dark';documen
 tb.onclick=()=>{localStorage.setItem('foi_theme', document.body.classList.contains('dark')?'light':'dark');applyTheme();};
 applyTheme();
 </script><script>
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
 let deferred=null; const ib=document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.style.display='block';});
 ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;ib.style.display='none';}};
