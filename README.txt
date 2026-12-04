@@ -1,10 +1,10 @@
-CHOISIR EN FOI - MISE EN LIGNE
+CHOISIR EN FOI - HORS-LIGNE
 
-1. Va sur github.com > New repository > nom: choisir-en-foi > Public
-2. Upload tous les fichiers de ce zip (index.html, manifest.json, icon-192.png, icon-512.png, apple-touch-icon.png, favicon.png)
-3. Settings > Pages > Branch: main > Save
-4. Ton lien sera : https://TON-NOM.github.io/choisir-en-foi/
+1. Dézippe tout dans un même dossier, ne renomme rien.
+2. Pour tester hors-ligne : ouvre index.html une fois EN LIGNE (ou via GitHub Pages), puis coupe internet / mode avion, recharge : ça marche.
+3. Pour installer : Chrome > Menu > Installer / Ajouter à l'écran d'accueil. Le logo ? jaune apparaît sur l'écran.
+   iPhone : Partager > Ajouter à l'écran d'accueil.
+4. Mise en ligne GitHub : upload TOUS les fichiers y compris sw.js, sinon hors-ligne ne marchera pas.
+   Settings > Pages > Branch main > Save. Lien : https://TON-NOM.github.io/choisir-en-foi/
 
-Sur téléphone : ouvre le lien dans Chrome > Menu > Ajouter à l'écran d'accueil. Le logo ? jaune apparaîtra.
-
-Réponse vraiment aléatoire : utilise crypto.getRandomValues (aléatoire du téléphone/ordinateur), pas de réponse truquée.
+Technique : Service Worker (sw.js) + cache + manifest.json. Réponse vraiment aléatoire via crypto.getRandomValues.

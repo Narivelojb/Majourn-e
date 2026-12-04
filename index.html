@@ -33,6 +33,9 @@ small{color:#6b6250}
 <button id="ask">Recevoir ma réponse</button>
 <button id="again" style="display:none">Demander à nouveau</button>
 <div class="hist"><h3>Historique</h3><div id="list"><small>Aucune réponse pour l'instant.</small></div><button id="clear" style="background:none;color:#888;font-size:13px;padding:8px">Effacer l'historique</button></div>
+<div id="offlineBox" style="margin-top:18px;background:#fff;border:1px solid #e8ddc0;border-radius:14px;padding:12px;font-size:14px">📶 <span id="netStatus">Vérification…</span><br><small>Installe l'appli une fois, elle marchera ensuite sans internet.</small></div>
+<button id="installBtn" style="display:none;background:#0b1b3a;color:#fff;width:100%;margin-top:12px">⬇️ Télécharger / Installer l'appli</button>
+<p id="installHint" style="font-size:13px;color:#6b6250">Sur iPhone : Partager → Ajouter à l'écran d'accueil.<br>Sur Android / PC : Menu Chrome → Installer / Ajouter à l'écran d'accueil.</p>
 </main>
 <script>
 const ouiPhrases=["Va en paix, la porte est ouverte.","Oui. Avance avec confiance.","C'est le moment. N'aie pas peur.","Oui. Fais-le avec un cœur tranquille.","Oui. Dieu marche devant toi."];
@@ -66,4 +69,11 @@ document.getElementById('ask').onclick=demander;
 document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';document.getElementById('phrase').textContent='';document.getElementById('waiting').innerHTML='—<br><span style="font-size:15px;opacity:.8">Pense à ta nouvelle question…</span>';};
 document.getElementById('clear').onclick=()=>{localStorage.removeItem('foi_hist');render();};
 render();
+</script><script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
+let deferred=null; const ib=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.style.display='block';});
+ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;ib.style.display='none';}};
+function updNet(){document.getElementById('netStatus').textContent=navigator.onLine?'En ligne — appli déjà enregistrée pour hors-ligne':'Hors-ligne — ça marche quand même ✅';}
+window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 </script></body></html>
