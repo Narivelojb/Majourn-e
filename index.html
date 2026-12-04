@@ -86,8 +86,37 @@ function domaineQuestion(q){
   return null;
 }
 // RAISONNEMENT PERSONNEL À PARTIR DE LA PRÉVISION : on analyse les mots de la question (humeur, action) + le domaine + les étoiles.
-function conseiller(q){
+function conseiller(q, dobTxt){
   var t=' '+q.toLowerCase()+' ';
+  // QUESTIONS SUR TA NAISSANCE = FAIT, PAS CONSEIL : si tu demandes le jour, la date, l'âge ou le signe de ta naissance,
+  // on répond directement avec ta date enregistrée en haut, pas avec un conseil de décision.
+  var estNaissance = /naissance|anniversaire|suis-je n|suis je n|quel age|quel âge|quel signe|mon signe|date de naissance|quand suis-je n|quand est mon anniversaire/.test(t);
+  if(estNaissance){
+    var dob = (dobTxt||'').trim();
+    if(!dob){
+      return {titre:'Mon conseil : mets ta date de naissance en haut', texte:'Tu me demandes : « '+q+' ». Pour te répondre, j’ai besoin de ta date de naissance. Mets-la dans le champ en haut, à côté du bouton de thème, puis repose ta question. Elle restera enregistrée, tu n’auras pas à la remettre.', positif:true, fromBirth:true};
+    }
+    var parts = dob.indexOf('/')>=0 ? dob.split('/') : dob.split('-');
+    var j, m, an;
+    if(dob.indexOf('/')>=0){ j=parseInt(parts[0],10); m=parseInt(parts[1],10); an=parseInt(parts[2],10); }
+    else { an=parseInt(parts[0],10); m=parseInt(parts[1],10); j=parseInt(parts[2],10); }
+    var d = new Date(an, m-1, j);
+    var joursFr = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    var moisFr = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    var jour = joursFr[d.getDay()];
+    var jourMaj = jour.charAt(0).toUpperCase() + jour.slice(1);
+    var dateLongue = jourMaj + ' ' + j + ' ' + moisFr[m-1] + ' ' + an;
+    var auj = new Date(); var age = auj.getFullYear()-an; if(auj.getMonth()+1<m || (auj.getMonth()+1===m && auj.getDate()<j)){ age--; }
+    var s = signeZodiaque(j,m); var signeNom=s[0]; var signeSym=s[1];
+    if(/quel age|quel âge|age ai-je|âge ai-je/.test(t)){
+      return {titre:'Tu as '+age+' ans', texte:'Tu me demandes : « '+q+' ». Tu es né le '+dateLongue+', donc tu as '+age+' ans. Ton signe est '+signeNom+' '+signeSym+'.', positif:true, fromBirth:true};
+    }
+    if(/signe/.test(t)){
+      return {titre:'Ton signe : '+signeNom+' '+signeSym, texte:'Tu me demandes : « '+q+' ». Tu es né le '+dateLongue+', donc ton signe est '+signeNom+' '+signeSym+'. Tu as '+age+' ans.', positif:true, fromBirth:true};
+    }
+    return {titre:'Tu es né le '+dateLongue, texte:'Tu me demandes : « '+q+' ». Ta date de naissance est le '+dateLongue+'. Tu as '+age+' ans et ton signe est '+signeNom+' '+signeSym+'.', positif:true, fromBirth:true};
+  }
+
   var hashQ=0; for(var hi=0;hi<t.length;hi++){ hashQ=((hashQ*31)+t.charCodeAt(hi))>>>0; }
   var nuances=[
     'Ne cherche pas la réponse parfaite : cherche celle qui te rend la paix.',
@@ -168,11 +197,12 @@ function demander(){
  ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question…';
  setTimeout(()=>{
    var demandeTxt=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
-   var cons=conseiller(demandeTxt);
+   var dobPourConseil=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
+   var cons=conseiller(demandeTxt, dobPourConseil);
    ans.innerHTML='<b style="font-size:19px">'+cons.titre+'</b><br><br><span style="font-size:16px;line-height:1.65">'+cons.texte+'</span>';
    ans.className=''; ans.style.display='block'; ans.style.fontSize='16px'; ans.style.lineHeight='1.65';
    ph.textContent = cons.positif ? pick(ouiPhrases) : pick(nonPhrases);
-   wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>Réponse générale, sans date de naissance</small>';
+   wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>'+(cons.fromBirth ? 'Réponse directe avec ta date de naissance enregistrée' : 'Réponse générale, sans date de naissance')+'</small>';
    const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
    h.push({r:(cons.positif?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
    document.getElementById('again').style.display='block';
