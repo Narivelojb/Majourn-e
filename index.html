@@ -38,6 +38,13 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 
 <div style="margin-top:0;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
 <label id="qRepLabel" for="qRep" style="display:block;text-align:center;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="qRep" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="qRepWaiting" style="display:none">…</div><div id="qRepAnswer" style="display:none;font-size:17px;line-height:1.6;text-align:center"></div><button type="button" id="qRepBtn" style="background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:100%">Répondre</button><button type="button" id="qRepBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
+<div style="text-align:center;margin-top:8px"><button type="button" id="metaCleBtn" style="background:transparent;border:none;color:#0b1b3a;font-size:13px;cursor:pointer;opacity:.7">🔑 Clé Meta</button></div>
+<div id="metaCleBox" style="display:none;text-align:center;margin-top:6px">
+<input type="password" id="metaCleInput" placeholder="Colle ta clé Meta ici…" style="width:100%;padding:8px;border:1px solid #e8ddc0;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0b1b3a">
+<div style="margin-top:6px"><button type="button" id="metaCleSave" style="background:transparent;border:2px solid #0b1b3a;border-radius:20px;padding:5px 14px;cursor:pointer">Enregistrer</button> <button type="button" id="metaCleClear" style="background:transparent;border:1px solid #888;border-radius:20px;padding:5px 12px;cursor:pointer">Effacer</button></div>
+<div id="metaCleStat" style="font-size:12px;opacity:.8;margin-top:4px"></div>
+<div style="font-size:12px;opacity:.7">Clé gratuite sur dev.meta.ai — gardée sur cet appareil, entrée une fois.</div>
+</div>
 </div>
 
 
@@ -167,9 +174,23 @@ var stylePrev=document.createElement('style'); stylePrev.textContent='body.dark 
 
 
 
-// --- CARTE QUESTION–RÉPONSE : réponses factuelles uniquement, aucun conseil, aucune petite phrase ---
+// --- CARTE QUESTION–RÉPONSE
+var qrContexte={sujet:null}; var qrTimer=null; // sujet de la dernière question, pour les questions suivantes : réponses factuelles uniquement, aucun conseil, aucune petite phrase ---
 function qrRepondre(q, dobTxt){
   var t=(q||'').toLowerCase();
+  // QUESTION SUIVANTE : "et pour la France ?" ou juste "France" reprend le sujet de la question d'avant
+  var tn0 = t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(qrContexte.sujet){
+    var reste = tn0.replace(/^(et pour|et la|et le|et les|et en|et chez|et|pour)\s+/, '');
+    var estSuivi = /^(et|pour)\b/.test(tn0) && reste.length>0;
+    var lieuxConnus = ['france','madagascar','usa','etats-unis','chine','japon','bresil','canada','espagne','italie','allemagne','angleterre','egypte','maroc','algerie','tunisie','kenya','inde','australie','portugal','belgique','suisse','mexique','argentine','chili','perou','nigeria','senegal','mali','russie','turquie','grece','pologne','norvege','suede','danemark','finlande','irlande','autriche','pays-bas','thailande','vietnam','indonesie','philippines','cuba','haiti','maurice','seychelles','comores','toamasina','tamatave','antananarivo','foulpointe','paris','londres','tokyo','pekin','berlin','rome','madrid','lisbonne','bruxelles','vienne','moscou','kiev','varsovie','stockholm','oslo','copenhague','helsinki','dublin','reykjavik','ottawa','mexico','brasilia','buenos aires','santiago','lima','bogota','caracas','le caire','rabat','alger','tunis','dakar','abidjan','bamako','abuja','nairobi','addis-abeba','pretoria','seoul','new delhi','islamabad','bangkok','hanoi','jakarta','manille','canberra','wellington','teheran','bagdad','riyad','jerusalem','beyrouth','port-louis','victoria','moroni','la havane','port-au-prince'];
+    var lieuTrouve = null;
+    for(var li2=0; li2<lieuxConnus.length; li2++){ if(tn0.indexOf(lieuxConnus[li2])>=0){ lieuTrouve=lieuxConnus[li2]; break; } }
+    var motsQuestion = tn0.split(/[^a-z]+/).filter(function(w){return w.length>0;});
+    var aVerbe = /(quel|quelle|combien|qui|quoi|quand|comment|pourquoi|distance|est|donne|dis|parle|c est|capitale|population|superficie|monnaie|langue)/.test(tn0);
+    if(estSuivi){ return qrRepondre(qrContexte.sujet + ' ' + reste, dobTxt); }
+    if(lieuTrouve && !aVerbe && motsQuestion.length<=3){ return qrRepondre(qrContexte.sujet + ' ' + lieuTrouve, dobTxt); }
+  }
   function rep(titre, texte){ return {titre:titre, texte:texte}; }
   var jours=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
   var mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -218,7 +239,39 @@ function qrRepondre(q, dobTxt){
     'cuba':'La Havane','haiti':'Port-au-Prince','republique dominicaine':'Saint-Domingue','portugal':'Lisbonne'
   };
   if(/capitale/.test(tn)){
-    for(var pays in capsMonde){ if(tn.indexOf(pays)>=0) return rep('La capitale est '+capsMonde[pays], 'La capitale est '+capsMonde[pays]+'.'); }
+    for(var pays in capsMonde){ if(tn.indexOf(pays)>=0){ qrContexte.sujet='capitale'; return rep('La capitale est '+capsMonde[pays], 'La capitale est '+capsMonde[pays]+'.'); } }
+  }
+  // --- Populations du monde (estimations 2026) ---
+  var popMonde = {
+    'madagascar':'32 millions','france':'69 millions','usa':'347 millions','etats-unis':'347 millions',
+    'japon':'124 millions','chine':'1,4 milliard','inde':'1,46 milliard','bresil':'212 millions',
+    'canada':'40 millions','espagne':'49 millions','italie':'59 millions','allemagne':'84 millions',
+    'angleterre':'68 millions','royaume-uni':'68 millions','russie':'144 millions','egypte':'112 millions',
+    'maroc':'38 millions','algerie':'46 millions','tunisie':'12 millions','kenya':'55 millions',
+    'nigeria':'230 millions','senegal':'18 millions','mali':'24 millions','australie':'27 millions',
+    'coree du sud':'52 millions','thailande':'72 millions','vietnam':'101 millions','indonesie':'283 millions',
+    'philippines':'114 millions','turquie':'85 millions','ukraine':'38 millions','pologne':'37 millions',
+    'suisse':'9 millions','belgique':'12 millions','portugal':'10 millions','grece':'10 millions',
+    'autriche':'9 millions','pays-bas':'18 millions','mexique':'128 millions','argentine':'46 millions',
+    'chili':'20 millions','perou':'34 millions','colombie':'52 millions','maurice':'1,2 million'
+  };
+  if(/population|habitants/.test(tn)){
+    for(var pp in popMonde){ if(tn.indexOf(pp)>=0){ qrContexte.sujet='population'; return rep('Population : environ '+popMonde[pp]+' d\u2019habitants', 'La population est d\u2019environ '+popMonde[pp]+' d\u2019habitants (estimation 2026).'); } }
+  }
+  // --- Monnaies du monde ---
+  var monnaieMonde = {
+    'madagascar':'l\u2019ariary','france':'l\u2019euro','allemagne':'l\u2019euro','espagne':'l\u2019euro','italie':'l\u2019euro',
+    'belgique':'l\u2019euro','portugal':'l\u2019euro','grece':'l\u2019euro','autriche':'l\u2019euro','pays-bas':'l\u2019euro',
+    'finlande':'l\u2019euro','irlande':'l\u2019euro','usa':'le dollar','etats-unis':'le dollar','canada':'le dollar canadien',
+    'japon':'le yen','chine':'le yuan','angleterre':'la livre sterling','royaume-uni':'la livre sterling','suisse':'le franc suisse',
+    'russie':'le rouble','bresil':'le real','inde':'la roupie','maroc':'le dirham','algerie':'le dinar','tunisie':'le dinar',
+    'egypte':'la livre égyptienne','kenya':'le shilling','nigeria':'le naira','australie':'le dollar australien',
+    'coree du sud':'le won','thailande':'le baht','vietnam':'le dong','indonesie':'la roupie','turquie':'la livre turque',
+    'maurice':'la roupie mauricienne','seychelles':'la roupie','comores':'le franc comorien','mexique':'le peso',
+    'argentine':'le peso','chili':'le peso','perou':'le sol','ukraine':'la hryvnia','pologne':'le zloty'
+  };
+  if(/monnaie|argent.*pays|quelle.*monnaie/.test(tn)){
+    for(var mm in monnaieMonde){ if(tn.indexOf(mm)>=0){ qrContexte.sujet='monnaie'; return rep('La monnaie est '+monnaieMonde[mm], 'La monnaie est '+monnaieMonde[mm]+'.'); } }
   }
   // --- Base de culture générale : première règle qui correspond gagne ---
   var culture = [
@@ -311,7 +364,16 @@ function qrRepondre(q, dobTxt){
     ,{r:/plus grand mammifere.*terre/, titre:'Le plus grand mammifère terrestre est l\u2019éléphant d\u2019Afrique', texte:'Le plus grand mammifère terrestre est l\u2019éléphant d\u2019Afrique.'}
     ,{r:/animal.*symbole.*madagascar/, titre:'L\u2019animal symbole de Madagascar est le lémurien', texte:'L\u2019animal symbole de Madagascar est le lémurien.'}
   ];
-  for(var ci2=0; ci2<culture.length; ci2++){ if(culture[ci2].r.test(tn)) return rep(culture[ci2].titre, culture[ci2].texte); }
+  for(var ci2=0; ci2<culture.length; ci2++){ if(culture[ci2].r.test(tn)){
+    var rsrc=culture[ci2].r.toString();
+    if(rsrc.indexOf('capitale')>=0) qrContexte.sujet='capitale';
+    else if(rsrc.indexOf('population')>=0 || rsrc.indexOf('habitants')>=0) qrContexte.sujet='population';
+    else if(rsrc.indexOf('superficie')>=0) qrContexte.sujet='superficie';
+    else if(rsrc.indexOf('monnaie')>=0) qrContexte.sujet='monnaie';
+    else if(rsrc.indexOf('langue')>=0) qrContexte.sujet='langue';
+    else qrContexte.sujet=null;
+    return rep(culture[ci2].titre, culture[ci2].texte);
+  } }
   // Distances : calcul réel à vol d'oiseau
   if(/distance|combien de km|km entre|à quelle distance|a quelle distance|loin/.test(t)){
     var lieux=[{noms:['antananarivo','tana'], label:'Antananarivo', lat:-18.91, lon:47.52},{noms:['toamasina','tamatave'], label:'Toamasina (Tamatave)', lat:-18.15, lon:49.38},{noms:['foulpointe','mahavelona'], label:'Foulpointe', lat:-17.68, lon:49.42},{noms:['paris','france'], label:'Paris (France)', lat:48.85, lon:2.35},{noms:['new york','new-york'], label:'New York (USA)', lat:40.71, lon:-74.01},{noms:['washington'], label:'Washington (USA)', lat:38.90, lon:-77.04},{noms:['los angeles'], label:'Los Angeles (USA)', lat:34.05, lon:-118.24},{noms:['londres','angleterre'], label:'Londres', lat:51.51, lon:-0.13},{noms:['madagascar','mada'], label:'Madagascar (Antananarivo)', lat:-18.91, lon:47.52},{noms:['usa','etats-unis','etats unis','amérique','amerique'], label:'USA (Washington)', lat:38.90, lon:-77.04}];
@@ -347,7 +409,33 @@ function qrRepondre(q, dobTxt){
     if(score>bestScore){ bestScore=score; best=culture[fi]; }
   }
   if(best && bestScore>=2) return rep(best.titre, best.texte);
-  return rep('Je ne connais pas ce fait avec certitude', 'Je ne connais pas ce fait avec certitude, et je ne veux pas inventer une réponse. Pose une question sur la date, l\u2019heure, ta naissance, ton âge, ton signe, une capitale, ou une distance entre deux villes.');
+  return rep('Je ne connais pas ce fait avec certitude', 'Je ne connais pas ce fait avec certitude, et je ne veux pas inventer une réponse. Pose une question de culture générale : une capitale, une population, une superficie, une monnaie, une distance, la date, ton âge, ton signe. Tu peux aussi enchaîner : « et pour la France ? »');
+}
+// --- CLÉ META : entrée une fois, gardée sur l'appareil ---
+function metaCle(){
+  try{ return localStorage.getItem('metaCle')||''; }catch(e){ return ''; }
+}
+// Questions personnelles : la base locale répond déjà juste, pas besoin de Meta
+function qrEstPerso(qn){
+  var n=qn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return /naissance|quel age|mon age|mon signe|quelle heure|quel jour|quelle date|jour sommes/.test(n);
+}
+// Demande la réponse à Meta (API Llama) et la renvoie, ou null si ça échoue
+async function metaRepondre(q){
+  var cle=metaCle(); if(!cle) return null;
+  try{
+    var res=await fetch('https://api.llama.com/compat/v1/chat/completions', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cle},
+      body: JSON.stringify({model:'Llama-4-Maverick-17B-128E-Instruct-FP8', messages:[{role:'user', content:'Réponds en français, de façon factuelle, précise et courte (2 à 4 phrases), sans conseil : '+q}], max_tokens:400, temperature:0.3})
+    });
+    if(!res.ok) return null;
+    var d=await res.json();
+    var txt='';
+    if(d.choices && d.choices[0] && d.choices[0].message) txt=d.choices[0].message.content||'';
+    else if(d.completion_message && d.completion_message.content) txt=d.completion_message.content.text||'';
+    return txt.trim()||null;
+  }catch(e){ return null; }
 }
 function qrPoser(){
   var champ=document.getElementById('qRep');
@@ -356,16 +444,49 @@ function qrPoser(){
   var label=document.getElementById('qRepLabel'), wait=document.getElementById('qRepWaiting'), ans=document.getElementById('qRepAnswer'), btn=document.getElementById('qRepBtn'), back=document.getElementById('qRepBack');
   label.style.display='none'; champ.style.display='none'; btn.style.display='none';
   wait.style.display='block'; wait.textContent='…';
-  setTimeout(function(){
+  qrTimer=setTimeout(function(){
     var dobEl=document.getElementById('dobOui');
-    var r=qrRepondre(q, dobEl ? dobEl.value : '');
-    wait.style.display='none';
-    ans.style.display='block';
-    ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte;
-    back.style.display='block';
+    var perso=qrEstPerso(q);
+    var cle=metaCle();
+    function boutonMeta(){
+      ans.innerHTML += '<div style="margin-top:10px;text-align:center"><button id="qMetaBtn" style="background:transparent;border:1px solid #888;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:14px">Ouvrir Meta AI</button></div>';
+      var mb=document.getElementById('qMetaBtn'); if(mb){ mb.onclick=function(){ window.open('https://www.meta.ai/', '_blank'); }; }
+    }
+    function montrerLocal(note){
+      var r=qrRepondre(q, dobEl ? dobEl.value : '');
+      wait.style.display='none';
+      ans.style.display='block';
+      ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte+(note?'<div style="font-size:13px;opacity:.8;margin-top:8px">'+note+'</div>':'');
+      back.style.display='block';
+    }
+    if(perso || !cle){
+      montrerLocal(!cle && !perso ? 'Pour la réponse Meta ici même : touche 🔑 Clé Meta sous la carte et colle ta clé une fois.' : '');
+      if(!cle && !perso) boutonMeta();
+      return;
+    }
+    // Clé présente + question générale : Meta répond, réponse transcrite dans la boîte
+    wait.textContent='Meta répond…';
+    metaRepondre(q).then(function(txt){
+      if(champ.style.display!=='none') return;
+      wait.style.display='none';
+      ans.style.display='block';
+      if(txt){
+        var safe=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+        ans.innerHTML='<b>Réponse Meta</b><br>'+safe;
+      } else {
+        var r=qrRepondre(q, dobEl ? dobEl.value : '');
+        ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte+'<div style="font-size:13px;opacity:.8;margin-top:8px">Meta n\u2019a pas répondu (clé, réseau ou accès) — réponse locale.</div>';
+        boutonMeta();
+      }
+      back.style.display='block';
+    });
   }, 500);
 }
 document.getElementById('qRepBtn').onclick=qrPoser;
+// Clé Meta : afficher/masquer, enregistrer, effacer
+document.getElementById('metaCleBtn').onclick=function(){ var b=document.getElementById('metaCleBox'); b.style.display = b.style.display==='none' ? 'block' : 'none'; var s=document.getElementById('metaCleStat'); if(metaCle()) s.textContent='Clé enregistrée ✓'; };
+document.getElementById('metaCleSave').onclick=function(){ var v=document.getElementById('metaCleInput').value.trim(); if(!v) return; try{ localStorage.setItem('metaCle', v); }catch(e){} document.getElementById('metaCleInput').value=''; document.getElementById('metaCleStat').textContent='Clé enregistrée ✓'; };
+document.getElementById('metaCleClear').onclick=function(){ try{ localStorage.removeItem('metaCle'); }catch(e){} document.getElementById('metaCleStat').textContent='Clé effacée.'; };
 // ENTRÉE sur ordi = Valider : Entrée envoie la question, Maj+Entrée fait un retour à la ligne
 document.getElementById('qRep').addEventListener('keydown', function(e){
   if(e.key==='Enter' && !e.shiftKey){
@@ -374,6 +495,7 @@ document.getElementById('qRep').addEventListener('keydown', function(e){
   }
 });
 document.getElementById('qRepBack').onclick=function(){
+  if(qrTimer){clearTimeout(qrTimer); qrTimer=null;}
   var champ=document.getElementById('qRep'), label=document.getElementById('qRepLabel'), wait=document.getElementById('qRepWaiting'), ans=document.getElementById('qRepAnswer'), btn=document.getElementById('qRepBtn'), back=document.getElementById('qRepBack');
   champ.value=''; champ.style.display='block'; label.style.display='block'; btn.style.display='block';
   wait.style.display='none'; ans.style.display='none'; ans.innerHTML=''; back.style.display='none';
