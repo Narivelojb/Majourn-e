@@ -406,24 +406,61 @@ function qrRepondre(q, dobTxt){
   if(best && bestScore>=2) return rep(best.titre, best.texte);
   return rep('Je ne connais pas ce fait avec certitude', 'Je ne connais pas ce fait avec certitude, et je ne veux pas inventer une réponse. Pose une question de culture générale : une capitale, une population, une superficie, une monnaie, une distance, la date, ton âge, ton signe. Tu peux aussi enchaîner : « et pour la France ? »');
 }
+// --- RÉPONSE DANS L'APPLI : Wikipédia en secours quand la base locale ne sait pas ---
+function wikiMotsCles(q){
+  var n=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var stop=['quel','quelle','quels','quelles','qui','quoi','ou','quand','comment','pourquoi','combien','est','ce','que','donne','donner','dis','moi','parle','parler','de','du','des','la','le','les','un','une','au','aux','en','et','pour','sur','dans','avec','sans','il','elle','ils','cela','ca','peut','tu','on','nous','vous','sais','connais','explique','expliquer','cest','c','qu'];
+  var mots=n.split(/[^a-z0-9]+/).filter(function(w){return w.length>1 && stop.indexOf(w)<0;});
+  return mots.slice(0,6).join(' ');
+}
+async function wikiRepondre(q){
+  var termes=wikiMotsCles(q);
+  if(!termes) return null;
+  try{
+    var s=await fetch('https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(termes)+'&format=json&origin=*&srlimit=1');
+    if(!s.ok) return null;
+    var dj=await s.json();
+    if(!dj.query || !dj.query.search || !dj.query.search.length) return null;
+    var titre=dj.query.search[0].title;
+    var r2=await fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titre));
+    if(!r2.ok) return null;
+    var d2=await r2.json();
+    if(!d2.extract) return null;
+    var morceaux=d2.extract.split('. ').slice(0,3).join('. ');
+    if(morceaux && morceaux.slice(-1)!=='.') morceaux+='.';
+    return {titre:titre, texte:morceaux};
+  }catch(e){ return null; }
+}
 function qrPoser(){
   var champ=document.getElementById('qRep');
   var q=champ.value.trim();
   if(!q) return;
-  // Sans clé : la question est copiée et Meta AI s'ouvre, la réponse locale reste dans la boîte
-  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(q); } }catch(e){}
-  try{ window.open('https://www.meta.ai/', '_blank'); }catch(e){}
   var label=document.getElementById('qRepLabel'), wait=document.getElementById('qRepWaiting'), ans=document.getElementById('qRepAnswer'), btn=document.getElementById('qRepBtn'), back=document.getElementById('qRepBack');
   label.style.display='none'; champ.style.display='none'; btn.style.display='none';
   wait.style.display='block'; wait.textContent='…';
   qrTimer=setTimeout(function(){
     var dobEl=document.getElementById('dobOui');
     var r=qrRepondre(q, dobEl ? dobEl.value : '');
+    // La base locale ne sait pas : chercher la réponse sur Wikipédia, dans l'appli
+    if(r.titre==='Je ne connais pas ce fait avec certitude'){
+      wait.textContent='Je cherche…';
+      wikiRepondre(q).then(function(w){
+        if(champ.style.display!=='none') return;
+        wait.style.display='none';
+        ans.style.display='block';
+        if(w){
+          var safe=w.texte.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          ans.innerHTML='<b>'+w.titre+'</b><br>'+safe+'<div style="font-size:13px;opacity:.8;margin-top:8px">Source : Wikipédia</div>';
+        } else {
+          ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte;
+        }
+        back.style.display='block';
+      });
+      return;
+    }
     wait.style.display='none';
     ans.style.display='block';
-    ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte+'<div style="font-size:13px;opacity:.8;margin-top:8px">Ta question est copiée — colle-la dans Meta AI (Ctrl+V) pour la réponse précise.</div>';
-    ans.innerHTML += '<div style="margin-top:10px;text-align:center"><button id="qMetaBtn" style="background:transparent;border:1px solid #888;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:14px">Ouvrir Meta AI</button></div>';
-    var mb=document.getElementById('qMetaBtn'); if(mb){ mb.onclick=function(){ window.open('https://www.meta.ai/', '_blank'); }; }
+    ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte;
     back.style.display='block';
   }, 500);
 }
