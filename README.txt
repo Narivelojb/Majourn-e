@@ -1,10 +1,9 @@
-CHOISIR EN FOI - HORS-LIGNE
+CHOISIR EN FOI - NOUVEAU ZIP
 
-1. Dézippe tout dans un même dossier, ne renomme rien.
-2. Pour tester hors-ligne : ouvre index.html une fois EN LIGNE (ou via GitHub Pages), puis coupe internet / mode avion, recharge : ça marche.
-3. Pour installer : Chrome > Menu > Installer / Ajouter à l'écran d'accueil. Le logo ? jaune apparaît sur l'écran.
-   iPhone : Partager > Ajouter à l'écran d'accueil.
-4. Mise en ligne GitHub : upload TOUS les fichiers y compris sw.js, sinon hors-ligne ne marchera pas.
-   Settings > Pages > Branch main > Save. Lien : https://TON-NOM.github.io/choisir-en-foi/
+Contenu : index.html + sw.js (cache v3-theme) + manifest.json + icones ? jaune
 
-Technique : Service Worker (sw.js) + cache + manifest.json. Réponse vraiment aléatoire via crypto.getRandomValues.
+1. Supprime l'ANCIEN zip / ANCIEN dossier, dézippe celui-ci dans un dossier VIDE.
+2. Upload TOUS les fichiers sur GitHub (écrase index.html ET sw.js).
+3. Sur téléphone : supprime l'ancienne appli installée, puis réinstalle.
+4. Tu dois voir en haut, juste sous le titre : gros bouton jaune 'MODE SOMBRE - cliquer ici'.
+5. Si tu vois encore l'ancien : ferme tout, vide le cache, ou ouvre en navigation privée.
