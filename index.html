@@ -243,7 +243,7 @@ function demander(){
    var cons=conseiller(demandeTxt, dobPourConseil);
    ans.innerHTML='<b style="font-size:19px">'+cons.titre+'</b><br><br><span style="font-size:16px;line-height:1.65">'+cons.texte+'</span>';
    ans.className=''; ans.style.display='block'; ans.style.fontSize='16px'; ans.style.lineHeight='1.65';
-   ph.textContent = cons.positif ? pick(ouiPhrases) : pick(nonPhrases);
+   ph.textContent=''; ph.style.display='none'; // petite phrase supprimée : plus de phrase sous la réponse
    wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>'+(cons.fromBirth ? 'Réponse directe avec ta date de naissance enregistrée' : 'Réponse générale, sans date de naissance')+'</small>';
    const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
    h.push({r:(cons.positif?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
