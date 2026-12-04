@@ -44,6 +44,14 @@ body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body
 <div id="prevResult" style="margin-top:14px;display:none"></div>
 <small style="display:block;margin-top:10px">Prévision d'inspiration, à recevoir avec foi — pas une certitude.</small>
 </div>
+
+<div style="margin-top:16px;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
+<h3 style="margin:0 0 6px;font-size:18px">J'ai besoin de réconfort 🤍</h3>
+<p style="margin:0 0 12px;font-size:14px;color:#6b6250">Quand le coeur est lourd, clique. Lis lentement.</p>
+<div id="reconfResult" style="display:none;background:#0b1b3a;color:#fff;border-radius:14px;padding:16px;font-size:18px;line-height:1.6;min-height:80px"></div>
+<button type="button" id="reconfBtn" style="background:#ffc814;color:#0b1b3a;width:100%;margin-top:10px">💛 Donne-moi une parole de réconfort</button>
+<button type="button" id="reconfAgain" style="display:none;background:#fff;color:#0b1b3a;border:2px solid #0b1b3a;width:100%;margin-top:10px">↻ Une autre parole</button>
+</div>
 <div class="hist"><h3>Historique</h3><div id="list"><small>Aucune réponse pour l'instant.</small></div><button id="clear" style="background:none;color:#888;font-size:13px;padding:8px">Effacer l'historique</button></div>
 <div id="offlineBox" style="margin-top:18px;background:#fff;border:1px solid #e8ddc0;border-radius:14px;padding:12px;font-size:14px">📶 <span id="netStatus">Vérification…</span><br><small>Installe l'appli une fois, elle marchera ensuite sans internet.</small></div>
 <button id="installBtn" style="display:none;background:#0b1b3a;color:#fff;width:100%;margin-top:12px">⬇️ Télécharger / Installer l'appli</button>
@@ -129,6 +137,44 @@ function voirPrevision(){
 document.getElementById('prevBtn').addEventListener('click', voirPrevision);
 var savedDob=localStorage.getItem('foi_dob'); if(savedDob){document.getElementById('dob').value=savedDob;}
 var stylePrev=document.createElement('style'); stylePrev.textContent='body.dark #prevResult, body.dark #dob{background:#16294f !important;color:#fff !important;border-color:#2a3f66 !important}'; document.head.appendChild(stylePrev);
+
+
+// --- RECONFORT : phrases motivantes / inspirantes ---
+var reconfortPhrases=[
+"Respire. Tu n'as pas à tout régler aujourd'hui. Un pas suffit.",
+"Ce que tu traverses ne te définit pas. Ta foi est plus grande que ta peur.",
+"Tu as déjà survécu à des jours pires. Celui-ci aussi va passer.",
+"Dieu ne t'a pas amené jusque-là pour t'abandonner ici.",
+"Tu n'es pas en retard sur ta vie. Tu es en train d'apprendre.",
+"Laisse ton coeur se reposer. Demain, tu verras plus clair.",
+"Ta douleur est réelle, mais elle n'est pas la fin de l'histoire.",
+"Tu es aimé, même quand tu te sens seul.",
+"Ne te juge pas pour être fatigué. Même les forts ont besoin de repos.",
+"Un jour à la fois. Une heure à la fois. Un souffle à la fois.",
+"Ce que tu donnes aux autres, la vie te le rendra en paix.",
+"Tiens bon. La lumière revient toujours après la nuit.",
+"Tu as le droit de pleurer, et le droit de recommencer.",
+"Ne porte pas tout seul ce qui est trop lourd. Dépose-le, en foi.",
+"Tu es plus courageux que tu ne le crois. Continue, doucement.",
+"La paix n'est pas l'absence de tempête, c'est le calme au milieu d'elle.",
+"Tu mérites la douceur, même envers toi-même.",
+"Ce n'est pas parce que c'est dur que c'est fini.",
+"Ton histoire n'est pas terminée. Le meilleur chapitre peut encore venir.",
+"Prends soin de toi comme tu prendrais soin de quelqu'un que tu aimes."
+];
+var dernierReconf=-1;
+function donnerReconf(){
+  try{
+    var idx; do{ idx=vraiAleatoire(reconfortPhrases.length); }while(idx===dernierReconf && reconfortPhrases.length>1);
+    dernierReconf=idx;
+    var box=document.getElementById('reconfResult');
+    box.style.display='block';
+    box.textContent='\u201C'+reconfortPhrases[idx]+'\u201D';
+    document.getElementById('reconfAgain').style.display='block';
+  }catch(e){ alert('Erreur réconfort : '+e.message); }
+}
+document.getElementById('reconfBtn').addEventListener('click', donnerReconf);
+document.getElementById('reconfAgain').addEventListener('click', donnerReconf);
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
 let deferred=null; const ib=document.getElementById('installBtn');
