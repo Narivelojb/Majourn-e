@@ -86,85 +86,95 @@ function domaineQuestion(q){
   return null;
 }
 // RAISONNEMENT PERSONNEL À PARTIR DE LA PRÉVISION : on analyse les mots de la question (humeur, action) + le domaine + les étoiles.
-function conseiller(q, sc, dom, scoreQ){
+function conseiller(q){
   var t=' '+q.toLowerCase()+' ';
-  var fragile = scoreQ < 4;
-  var humeur = /pas en bonne humeur|pas de bonne humeur|mauvaise humeur|triste|déprim|deprim|énerv|enerve|colère|colere|peur|stress|anxieu|inquiet|fatigu|épuis|epuis|mal au coeur|coeur lourd|décourag|decourag/.test(t);
-  var sortir = /sortir|sortie|partir|voyager|voir |rendez-vous|aller /.test(t);
-  var rester = /rester|ne pas sortir|annuler|reporter|remettre/.test(t);
-  var accepter = /accepter|dire oui|prendre |choisir|signer|acheter/.test(t);
-  var refuser = /refuser|dire non|quitter|rompre|démissionner|demissionner/.test(t);
-  var parler = /parler|dire |appeler|pardonner|excuser|expliquer|avouer/.test(t);
-  var labelDom = dom ? dom.label : 'Ensemble du jour';
-  // CHAQUE QUESTION = RÉPONSE DIFFÉRENTE : on mélange la question elle-même dans le raisonnement.
-  // Même jour, même prévision, mais question différente = nuance différente.
   var hashQ=0; for(var hi=0;hi<t.length;hi++){ hashQ=((hashQ*31)+t.charCodeAt(hi))>>>0; }
   var nuances=[
-    'Ce que tu vis là n\'est pas rien : prends-le au sérieux, sans te juger.',
+    'Ne cherche pas la réponse parfaite : cherche celle qui te rend la paix.',
     'Tu as déjà fait le plus dur : poser la question honnêtement.',
-    'Écoute ce que ton coeur te dit quand tu relis ta question : il sait déjà.',
-    'Ne cherche pas la réponse parfaite : cherche la réponse qui te rend la paix.',
-    'Aujourd\'hui, la sagesse c\'est de ne pas te brusquer.',
-    'Si tu hésites, c\'est que ton coeur n\'a pas encore dit son dernier mot.'
+    'Écoute ce que ton cœur te dit quand tu relis ta question : il sait déjà.',
+    'Si tu hésites, c\u2019est que ton cœur n\u2019a pas encore dit son dernier mot.',
+    'Une bonne décision, c\u2019est celle que tu peux assumer demain matin.',
+    'Prends le temps de respirer avant de décider : la précipitation est rarement bonne conseillère.'
   ];
   var nuance = nuances[hashQ % nuances.length];
-  var ouverture = (q ? 'Tu me demandes : « '+q+' ». ' : '') + 'Ta question parle de '+labelDom.toLowerCase()+'. ';
-  var prev = 'Dans ta prévision du jour, '+sc.nom+' a '+etoiles(scoreQ)+' en '+labelDom.toLowerCase()+'. ';
-  var analyse = '';
-  var conseil = '';
+  var ouverture = q ? 'Tu me demandes : \u00ab '+q+' \u00bb. ' : '';
+  var humeur = /pas en bonne humeur|mauvaise humeur|triste|déprim|énerv|colère|peur|stress|anxieu|inquiet|fatigu|épuis|cœur lourd|décourag/.test(t);
+  var sortir = /sortir|sortie|partir|voyager|voir |rendez-vous|aller /.test(t);
+  var rester = /rester|ne pas sortir|annuler|reporter|remettre/.test(t);
+  var accepter = /accepter|dire oui|prendre |choisir|signer|acheter|commencer/.test(t);
+  var refuser = /refuser|dire non|quitter|rompre|demissionner|arreter/.test(t);
+  var parler = /parler|dire |appeler|pardonner|excuser|expliquer|avouer|ecrire/.test(t);
+  var argent = /argent|payer|dette|pret|emprunter|investir|acheter|vendre|travail|salaire|emploi|boulot|affaire|business/.test(t);
+  var amour = /amour|aimer|couple|mariage|femme|homme|copain|copine|mari|epouse|amoureux|relation/.test(t);
+  var santé = /santé|malade|douleur|fatigu|dormir|manger|sport|médecin|hôpital/.test(t);
+  var analyse='', conseil='', positif=true, titre='';
   if(humeur && sortir){
-    analyse = fragile ? 'Ta mauvaise humeur + un domaine fragile aujourd\'hui, ce n\'est pas un hasard : ton corps et ton coeur te demandent de ne pas forcer. ' : 'Ta mauvaise humeur est réelle, mais ton domaine est soutenu aujourd\'hui : bouger un peu peut vraiment t\'aider à la faire passer. ';
-    conseil = fragile ? 'Conseil : sors, mais court et léger. Une petite marche, un visage ami, puis rentre tôt. Pas toute la soirée, pas pour faire plaisir aux autres. Si après 20 minutes ça ne va toujours pas, rentre sans culpabilité — tu auras essayé, et c\'est déjà beaucoup.' : 'Conseil : sors, mais sans te mettre de pression. Choisis un endroit calme, une personne douce, une heure courte. L\'air et un vrai échange valent mieux que de tourner en rond à la maison. Rentre dès que tu sens que ça suffit.';
+    analyse = 'Ta mauvaise humeur est réelle, mais rester enfermé la nourrit souvent. Bouger un peu, voir un visage ami, prendre l\u2019air : ce sont des moyens simples et reconnus pour faire baisser la tension et y voir plus clair.';
+    conseil = 'Conseil : sors, mais court et léger. Une petite marche, un endroit calme, une personne douce, puis rentre tot. Si après 20 minutes ca ne va toujours pas, rentre sans culpabilité.';
+    titre='Mon conseil : sors, doucement'; positif=true;
   } else if(humeur){
-    analyse = fragile ? 'Tu n\'es pas en forme, et ta prévision confirme que ce domaine est fragile aujourd\'hui. Ce n\'est pas le jour pour te juger. ' : 'Tu n\'es pas en forme, mais ta prévision montre que ce domaine est soutenu : un petit pas peut déjà changer la couleur de la journée. ';
-    conseil = fragile ? 'Conseil : aujourd\'hui, choisis le plus doux. Repos, eau, une marche courte, une parole tendre envers toi-même. Ne prends pas de grande décision quand le coeur est lourd — attends que la brume passe.' : 'Conseil : fais un seul petit pas, pas tout à la fois. Un appel, une marche, une tâche simple. Laisse la journée te porter un peu, sans exiger de toi un grand sourire.';
+    analyse = 'Quand le cœur est lourd, ce n\u2019est pas le moment de prendre une grande décision. La fatigue, le stress et la tristesse déforment le jugement. Le plus sage, c\u2019est de te ménager d\u2019abord, puis de décider a tête reposée.';
+    conseil = 'Conseil : aujourd\u2019hui, choisis le plus doux. Repos, eau, une marche courte, une parole tendre envers toi-même. Ecris ce qui pèse, puis dors dessus. Si la question est toujours la demain, avec un cœur plus calme, alors decide.';
+    titre='Mon conseil : repose-toi, puis decide'; positif=false;
   } else if(sortir){
-    analyse = fragile ? 'Ton envie de sortir tombe un jour où ce domaine est fragile : ce n\'est pas un interdit, c\'est un appel à la prudence. ' : 'Ton envie de sortir tombe un jour où ce domaine est soutenu : c\'est un bon signe. ';
-    conseil = fragile ? 'Conseil : sors, mais prépare-toi : heure courte, endroit calme, une seule personne de confiance. Écoute ton corps et rentre tôt si tu te sens vidé.' : 'Conseil : vas-y avec confiance. Sors, profite, mais garde un moment de calme pour toi après. C\'est une sortie qui peut te faire du bien.';
+    analyse = 'Sortir fait du bien dans la plupart des cas : bouger, voir du monde, changer d\u2019air. Mais une sortie réussie, c\u2019est une sortie qui respecté ton énergie : ni trop longue, ni avec les mauvaises personnes, ni pour fuir un probleme qu\u2019il faudra regler en rentrant.';
+    conseil = 'Conseil : vas-y, mais avec un cadre simple. Choisis l\u2019endroit, la personne et l\u2019heure de retour a l\u2019avance. Profite, puis garde un moment de calme pour toi après.';
+    titre='Mon conseil : oui, sors avec un cadre'; positif=true;
   } else if(rester){
-    analyse = fragile ? 'Ton envie de rester tombe un jour fragile : ton intuition te protège. ' : 'Ton envie de rester est compréhensible, mais ta prévision dit que ce domaine est soutenu : rester par peur serait dommage. ';
-    conseil = fragile ? 'Conseil : reste, sans culpabilité. Repose-toi, range un coin, respire. Demain sera un meilleur jour pour bouger.' : 'Conseil : si tu restes, que ce soit par choix, pas par peur. Sinon, tente une petite sortie courte — tu pourrais être surpris.';
+    analyse = 'Rester peut être sage si tu as vraiment besoin de repos, ou une fuite si c\u2019est la peur qui decide. La difference : après un vrai repos, tu te sens plus fort ; après une fuite, tu te sens plus coupable.';
+    conseil = 'Conseil : si tu restes, que ce soit par choix, pas par peur. Repose-toi vraiment. Si c\u2019est la peur, tente une petite sortie courte.';
+    titre='Mon conseil : reste par choix, pas par peur'; positif=false;
   } else if(accepter){
-    analyse = fragile ? 'Accepter aujourd\'hui, alors que ce domaine est fragile, mérite une pause de réflexion. ' : 'Accepter aujourd\'hui tombe un jour où ce domaine est soutenu : c\'est encourageant. ';
-    conseil = fragile ? 'Conseil : ne dis pas oui dans la précipitation. Demande un délai, relis, demande l\'avis d\'une personne de confiance, puis décide à tête reposée.' : 'Conseil : tu peux dire oui, mais avec des conditions claires. Écris ce que tu attends, vérifie un détail, puis avance avec confiance.';
+    analyse = 'Accepter, c\u2019est s\u2019engager. Avant de dire oui, trois questions simples : est-ce que ca respecté mes valeurs ? est-ce que je peux l\u2019assumer dans la duree ? qu\u2019est-ce que je perds si je dis oui ? Si les trois réponses sont claires, le oui est solide.';
+    conseil = 'Conseil : ne dis pas oui dans la précipitation. Demande un delai, relis les conditions, demande l\u2019avis d\u2019une personne de confiance. Puis dis oui avec des conditions claires, ecrites si possible.';
+    titre='Mon conseil : oui, mais après réflexion'; positif=true;
   } else if(refuser){
-    analyse = fragile ? 'Refuser aujourd\'hui peut être une protection : ce domaine est fragile, ne te force pas. ' : 'Refuser alors que ce domaine est soutenu, c\'est peut-être la peur qui parle, pas la sagesse. ';
-    conseil = fragile ? 'Conseil : tu as le droit de dire non pour te protéger. Dis-le avec douceur, sans te justifier trop. Ton repos compte.' : 'Conseil : avant de dire non, demande-toi : est-ce ma peur ou ma sagesse ? Si c\'est la peur, tente un petit oui. Si c\'est ta sagesse, dis non avec paix.';
+    analyse = 'Refuser n\u2019est pas être méchant, c\u2019est protéger ton temps, ton énergie et ta paix. Mais il faut distinguer : refuser par sagesse ou refuser par peur. La peur passe, le regret d\u2019un refus sage ne passe pas.';
+    conseil = 'Conseil : demande-toi : est-ce ma peur ou ma sagesse ? Si c\u2019est la peur, tente un petit oui. Si c\u2019est ta sagesse, dis non avec douceur, sans trop te justifier.';
+    titre='Mon conseil : dis non avec douceur, si c\u2019est juste'; positif=false;
   } else if(parler){
-    analyse = fragile ? 'Parler aujourd\'hui, alors que ce domaine est fragile, demande beaucoup de douceur. ' : 'Parler aujourd\'hui tombe un jour soutenu : les mots peuvent vraiment porter. ';
-    conseil = fragile ? 'Conseil : parle, mais court et doux. Une phrase sincère vaut mieux qu\'un long débat. Choisis le bon moment, pas quand tu es énervé. Écoute autant que tu parles.' : 'Conseil : c\'est le bon jour pour parler. Dis ce que tu as sur le coeur, simplement, sans accuser. L\'autre est plus prêt à entendre que tu ne le crois.';
+    analyse = 'Parler guerit beaucoup de choses, a condition de parler pour dire la vérité, pas pour blesser. Une parole sincere, courte, au bon moment, vaut mieux qu\u2019un long débat quand on est énervé.';
+    conseil = 'Conseil : parle, mais court et doux. Une phrase sincere, sans accuser : Voila ce que je ressens, voila ce que j\u2019aimerais. Choisis le bon moment, puis ecoûte.';
+    titre='Mon conseil : oui, parle avec douceur'; positif=true;
+  } else if(argent){
+    analyse = 'Pour l\u2019argent et le travail, la regle generale est simple : ne decide jamais sous l\u2019émotion. Compte, compare, vérifie. Un bon choix financier, c\u2019est celui que tu comprends et que tu peux assumer même si ca tourne moins bien que prévu.';
+    conseil = 'Conseil : avant de décider, Écris les chiffres : combien ca coûte, combien ca rapporte, combien de temps ca dure. Demande un deuxième avis, lis les petites lignes, et ne signe rien le jour même.';
+    titre='Mon conseil : compte, vérifie, puis decide'; positif=true;
+  } else if(amour){
+    analyse = 'En amour, la bonne question n\u2019est pas est-ce parfait ?, mais est-ce que je me sens respecté, en paix et libre d\u2019être moi-même ? L\u2019amour vrai ne te demande pas de te trahir, ni de vivre dans la peur.';
+    conseil = 'Conseil : regarde les actes, pas seulement les paroles. Est-ce que l\u2019autre te respecté, t\u2019ecoûte, fait des efforts ? Si oui, avance doucement et dis ce que tu ressens. Si non, protège ton cœur.';
+    titre='Mon conseil : regarde les actes, pas les paroles'; positif=true;
+  } else if(santé){
+    analyse = 'Pour la santé, le corps parle avant de crier. Écoute-le : fatigue, douleur, manque de sommeil, ce sont des signaux, pas des faiblesses. Et pour une vraie question de santé, la meilleure réponse reste celle d\u2019un professionnel qui te voit.';
+    conseil = 'Conseil : repose-toi, bois, mange simplement, marche un peu. Si ca dure, si ca s\u2019aggrave, ou si tu as peur, va voir un médecin.';
+    titre='Mon conseil : ecoûte ton corps, consulte si besoin'; positif=true;
+  } else if(q){
+    analyse = 'Pour décider, utilise trois critères simples : est-ce juste pour toi et pour les autrès ? est-ce que tu peux l\u2019assumer demain, pas seulement ce soir ? est-ce que ca te rapproche de la paix ou de la peur ? Si les trois réponses vont dans le même sens, tu as déjà ta réponse.';
+    conseil = 'Conseil : avance petit a petit. Fais le premier pas le plus simple, observe, puis ajuste. Tu n\u2019as pas besoin de tout regler aujourd\u2019hui.';
+    titre='Mon conseil : avance petit a petit'; positif=true;
   } else {
-    analyse = fragile ? 'Ta question tombe un jour où ce domaine est fragile : ce n\'est pas un non définitif, c\'est un appel à ralentir. ' : 'Ta question tombe un jour où ce domaine est soutenu : c\'est un appui, pas une garantie, mais un vrai appui. ';
-    conseil = fragile ? 'Conseil : avance petit à petit. Un seul pas aujourd\'hui, puis observe. Ne force pas une grande décision — laisse la journée te montrer ce qui est juste.' : 'Conseil : avance avec confiance, mais sans précipitation. Fais le premier pas, reste attentif aux signes, et garde ton coeur en paix.';
+    analyse = 'Tu n\u2019as pas ecrit ta question, mais ton cœur la connait. Pose-la-toi doucement : qu\u2019est-ce qui me pèse le plus en ce moment ?';
+    conseil = 'Conseil : prends un moment de calme, respire, puis Écris ta question ici. Tu auras une réponse claire, pensee pour ta situation.';
+    titre='Mon conseil : Écris ta question, ton cœur sait'; positif=true;
   }
-  return {titre: fragile ? 'Mon conseil : ralentis, protège-toi' : 'Mon conseil : avance, avec douceur', texte: ouverture + prev + analyse + conseil + ' ' + nuance};
+  return {titre:titre, texte: ouverture + analyse + ' ' + conseil + ' ' + nuance, positif:positif};
 }
 function demander(){
  const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase');
  var demandeTxt0=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
- var dobTxt0=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
- // DEMANDE FACULTATIVE : le bouton reste actif même si la demande est vide — la question peut rester dans le coeur. On ne bloque plus.
- if(!dobTxt0){ wait.innerHTML='🎂 Mets d\'abord ta date de naissance dans le champ ci-dessus.'; return; }
- try{localStorage.setItem('foi_dob',dobTxt0);}catch(e){}
  if(demandeTxt0){ try{localStorage.setItem('foi_demande',demandeTxt0);}catch(e){} }
  document.getElementById('ask').style.display='none'; document.getElementById('again').style.display='none'; var dEl=document.getElementById('demande'); if(dEl){dEl.style.display='none';} var dLab=document.getElementById('demandeLabel'); if(dLab){dLab.style.display='none';}
- ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question avec ta prévision du jour…';
+ ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question…';
  setTimeout(()=>{
-   // RÉPONSE CONSULTÉE DANS TA PRÉVISION DU JOUR : on prend le domaine de ta question (Amour / Travail / Santé).
-   // 4 ou 5 étoiles dans ce domaine = OUI, 3 étoiles = NON / attends. Sans domaine précis, on prend la moyenne du jour.
    var demandeTxt=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
-   var dobTxt=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
-   var sc=scoresDuJour(dobTxt);
-   var dom=domaineQuestion(demandeTxt);
-   var scoreQ=dom ? sc[dom.cle] : Math.round((sc.amour+sc.travail+sc.sante)/3);
-   var labelQ=dom ? dom.label : 'Ensemble du jour';
-   var cons=conseiller(demandeTxt, sc, dom, scoreQ);
+   var cons=conseiller(demandeTxt);
    ans.innerHTML='<b style="font-size:19px">'+cons.titre+'</b><br><br><span style="font-size:16px;line-height:1.65">'+cons.texte+'</span>';
    ans.className=''; ans.style.display='block'; ans.style.fontSize='16px'; ans.style.lineHeight='1.65';
-   ph.textContent = (scoreQ >= 4) ? pick(ouiPhrases) : pick(nonPhrases);
-   wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>Prévision du jour consultée — '+sc.sym+' '+sc.nom+' : Amour '+etoiles(sc.amour)+' · Travail '+etoiles(sc.travail)+' · Santé '+etoiles(sc.sante)+'<br>Domaine consulté : '+labelQ+' '+etoiles(scoreQ)+'</small>';
+   ph.textContent = cons.positif ? pick(ouiPhrases) : pick(nonPhrases);
+   wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>Réponse générale, sans date de naissance</small>';
    const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
-   h.push({r:(scoreQ>=4?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
+   h.push({r:(cons.positif?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
    document.getElementById('again').style.display='block';
  },2000);
 }
