@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Choisir en foi — Oui ou Non</title>
-<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1b3a">
+
+<meta name="theme-color" content="#0b1b3a">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f2e7;color:#0b1b3a;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-header{width:100%;position:relative;background:#0b1b3a;color:#fff;padding:18px 16px 14px;text-align:center}
-header img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-header h1{margin:8px 0 2px;font-size:26px}header p{margin:0;opacity:.85;font-size:14px}
+header{width:100%;position:sticky;top:0;z-index:50;background:#0b1b3a;color:#fff;padding:10px 12px;display:grid;grid-template-columns:64px 1fr 235px;align-items:center;gap:8px;box-sizing:border-box}
+.head-left{display:flex;align-items:center;justify-content:flex-start}
+.logo{width:56px;height:56px;border-radius:16px;object-fit:contain;flex-shrink:0;background:transparent}
+.head-center{text-align:center;min-width:0}
+.head-center h1{margin:0;font-size:26px;line-height:1.15;white-space:nowrap}
+.head-right{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}
+header h1{margin:0;font-size:26px}header p{margin:0;opacity:.85;font-size:14px}
 main{width:100%;max-width:480px;padding:22px 18px 40px;text-align:center;flex:1}
 .hint{font-size:15px;line-height:1.5;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px}
 #card{margin-top:22px;background:#0b1b3a;color:#fff;border-radius:24px;padding:28px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center}
@@ -16,9 +20,9 @@ main{width:100%;max-width:480px;padding:22px 18px 40px;text-align:center;flex:1}
 #phrase{margin-top:14px;font-size:18px;line-height:1.5;min-height:54px}
 #waiting{font-size:18px;opacity:.9}
 button{border:0;cursor:pointer;border-radius:999px;padding:16px 28px;font-size:18px;font-weight:800}
-#themeBtn{position:absolute;top:10px;right:10px;width:38px !important;height:38px !important;min-width:0 !important;background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.6) !important;border-radius:50% !important;padding:0 !important;font-size:17px !important;margin:0 !important;box-shadow:none !important;display:inline-block !important}
-#ask{background:#ffc814;color:#0b1b3a;width:100%;margin-top:18px;box-shadow:0 8px 20px rgba(255,200,20,.35)}
-#again{background:#fff;color:#0b1b3a;border:2px solid #0b1b3a;margin-top:12px}
+#themeBtn{width:38px !important;height:38px !important;min-width:0 !important;background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.6) !important;border-radius:50% !important;padding:0 !important;font-size:17px !important;margin:0 !important;box-shadow:none !important;display:inline-block !important}
+#ask{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);width:100%;margin-top:18px;box-shadow:none}
+#again{background:#fff;color:#0b1b3a;border:2px solid #0b1b3a;margin:12px auto 0;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;line-height:1}
 small{color:#6b6250}
 .hist{margin-top:26px;text-align:left} .hist h3{font-size:16px;margin:0 0 8px}
 .item{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;font-size:14px}
@@ -26,36 +30,32 @@ small{color:#6b6250}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
 .dots{animation:pulse 1s infinite;font-size:28px;letter-spacing:6px;color:#ffc814}
 
-body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body.dark #offlineBox{background:#16294f;color:#e8ecf5;border-color:#2a3f66} body.dark small{color:#aab} body.dark #again{background:#16294f;color:#fff;border-color:#2a3f66} body.dark #installHint{color:#aab} body.dark header{background:#071426}
+body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body.dark #onlineBox{background:#16294f;color:#e8ecf5;border-color:#2a3f66} body.dark small{color:#aab} body.dark #again{background:#16294f;color:#fff;border-color:#2a3f66} body.dark #installHint{color:#aab} body.dark header{background:#071426}
 </style></head>
 <body>
-<header><button id="themeBtn" title="Theme">🌙</button><img src="icon-192.png" alt="Choisir en foi"><h1>Choisir en foi</h1><p>Garde ta question dans ton coeur. Clique. Recois.</p></header>
+<header><div class="head-left"><img class="logo" src="logo-astre.png" alt="Astre"></div><div class="head-center"><h1>Choisir en foi</h1><div id="dateHeure" style="font-size:14px;font-weight:700;margin:4px 0 0">—</div></div><div class="head-right"><div id="topDob" style="flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px;box-sizing:border-box"><label for="dobOui" style="display:block;font-size:12px;font-weight:700">🎂 Naissance</label><input type="date" id="dobOui" style="width:100%;margin-top:4px;padding:8px;border:1px solid rgba(255,255,255,.5);border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0b1b3a"></div><button id="themeBtn" title="Theme">🌙</button></div></header>
 <main>
-<div class="hint">Pense à ta question en silence.<br>Quand tu es prêt, clique ci-dessous.<br><small>La réponse est tirée au hasard, en toute foi.</small></div>
-<div id="card"><div id="waiting">—<br><span style="font-size:15px;opacity:.8">En attente de ta question…</span></div><div id="answer" style="display:none"></div><div id="phrase"></div></div>
-<button id="ask">Recevoir ma réponse</button>
-<button id="again" style="display:none">Demander à nouveau</button>
 
-<div style="margin-top:26px;text-align:left;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
-<h3 style="margin:0 0 10px;font-size:18px">Prévision du jour ✨</h3>
-<label style="font-size:14px">Ta date de naissance</label>
-<input id="dob" type="date" style="display:block;width:100%;margin:8px 0 10px;padding:12px;border:1px solid #e8ddc0;border-radius:12px;font-size:16px;background:#fff;color:#0b1b3a">
-<button type="button" id="prevBtn" style="background:#0b1b3a;color:#fff;width:100%">Voir ma prévision du jour</button>
-<div id="prevResult" style="margin-top:14px;display:none"></div>
-<small style="display:block;margin-top:10px">Prévision d'inspiration, à recevoir avec foi — pas une certitude.</small>
-</div>
+<div id="card"><label id="demandeLabel" for="demande" style="display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:6px">✍️ Question :</label><textarea id="demande" rows="3" placeholder="Pose la question…" style="width:100%;padding:10px;border:1px solid #e8ddc0;border-radius:10px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff;color:#0b1b3a;margin-bottom:12px"></textarea><div id="waiting">—</div><div id="answer" style="display:none"></div><div id="phrase"></div><button id="ask">Recevoir mon conseil</button><button id="again" style="display:none" title="Effacer le conseil">←</button></div>
 
 <div style="margin-top:16px;text-align:center;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
 <h3 style="margin:0 0 6px;font-size:18px">J'ai besoin de réconfort 🤍</h3>
-<p style="margin:0 0 12px;font-size:14px;color:#6b6250">Quand le coeur est lourd, clique. Lis lentement.</p>
+
 <div id="reconfResult" style="display:none;background:#0b1b3a;color:#fff;border-radius:14px;padding:16px;font-size:18px;line-height:1.6;min-height:80px"></div>
-<button type="button" id="reconfBtn" style="background:#ffc814;color:#0b1b3a;width:100%;margin-top:10px">💛 Donne-moi une parole de réconfort</button>
-<button type="button" id="reconfAgain" style="display:none;background:#fff;color:#0b1b3a;border:2px solid #0b1b3a;width:100%;margin-top:10px">↻ Une autre parole</button>
+<button type="button" id="reconfBtn" style="background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:100%;margin-top:10px">💛 Donne-moi une parole de réconfort</button><button type="button" id="reconfBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
 </div>
-<div class="hist"><h3>Historique</h3><div id="list"><small>Aucune réponse pour l'instant.</small></div><button id="clear" style="background:none;color:#888;font-size:13px;padding:8px">Effacer l'historique</button></div>
-<div id="offlineBox" style="margin-top:18px;background:#fff;border:1px solid #e8ddc0;border-radius:14px;padding:12px;font-size:14px">📶 <span id="netStatus">Vérification…</span><br><small>Installe l'appli une fois, elle marchera ensuite sans internet.</small></div>
+<div style="margin-top:26px;text-align:left;background:#fff;border:1px solid #e8ddc0;border-radius:16px;padding:16px">
+<h3 style="margin:0 0 10px;font-size:18px">Prévision du jour ✨</h3>
+
+<button type="button" id="prevBtn" style="background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:100%">Voir ma prévision du jour</button>
+<div id="prevResult" style="margin-top:14px;display:none"></div><button type="button" id="prevBack" style="display:none;background:transparent;color:#0b1b3a;border:2px solid #0b1b3a;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:900;padding:0;margin:10px auto 0" title="Effacer">←</button>
+
+</div>
+
+
+<div id="onlineBox" style="margin-top:18px;background:#fff;border:1px solid #e8ddc0;border-radius:14px;padding:12px;font-size:14px">🌐 <span id="netStatus">Vérification…</span></div>
 <button id="installBtn" style="display:none;background:#0b1b3a;color:#fff;width:100%;margin-top:12px">⬇️ Télécharger / Installer l'appli</button>
-<p id="installHint" style="font-size:13px;color:#6b6250">Sur iPhone : Partager → Ajouter à l'écran d'accueil.<br>Sur Android / PC : Menu Chrome → Installer / Ajouter à l'écran d'accueil.</p>
+
 </main>
 <script>
 const ouiPhrases=["Va en paix, la porte est ouverte.","Oui. Avance avec confiance.","C'est le moment. N'aie pas peur.","Oui. Fais-le avec un cœur tranquille.","Oui. Dieu marche devant toi."];
@@ -64,30 +64,113 @@ function vraiAleatoire(n){const a=new Uint32Array(1);crypto.getRandomValues(a);r
 function pick(arr){return arr[vraiAleatoire(arr.length)];}
 function render(){
  const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
- const list=document.getElementById('list');
+ const list=document.getElementById('list'); if(!list){return;} if(!list){return;}
  if(!h.length){list.innerHTML='<small>Aucune réponse pour l\'instant.</small>';return;}
  list.innerHTML=h.slice().reverse().map(x=>`<div class="item"><span class="badge ${x.r}">${x.r}</span><span>${x.date}</span></div>`).join('');
 }
+// SCORES DE TA PRÉVISION DU JOUR (même calcul que Voir ma prévision) : 3, 4 ou 5 étoiles par domaine.
+function scoresDuJour(dob){
+  var parts=dob.split('-'); var j=parseInt(parts[2],10); var m=parseInt(parts[1],10); var anneeNaiss=parseInt(parts[0],10);
+  var s=signeZodiaque(j,m); var nom=s[0];
+  var auj=new Date(); var debut=new Date(auj.getFullYear(),0,0); var jourAnnee=Math.floor((auj-debut)/86400000);
+  var baseNaissance=j*31+m*17+(anneeNaiss%100)*7+nom.length*7;
+  var graine=jourAnnee+baseNaissance;
+  return {nom:nom, sym:s[1], amour:3+((graine)%3), travail:3+((graine+3)%3), sante:3+((graine+7)%3)};
+}
+// DOMAINE DE TA QUESTION : on lit les mots de ta question pour savoir quel domaine de la prévision consulter.
+function domaineQuestion(q){
+  var t=' '+q.toLowerCase()+' ';
+  if(/amour|coeur|couple|mari|femme|amoureux|famille|enfant|ami|pardon|relation/.test(t)) return {cle:'amour', label:'Amour'};
+  if(/travail|argent|job|affaire|patron|chef|salaire|boutique|commerce|vente|contrat|projet|bateau|navire|moteur|machine|poste/.test(t)) return {cle:'travail', label:'Travail / Argent'};
+  if(/sant|corps|fatigu|malad|dormir|maux|fièvre|fievre|douleur|repos|énergie|energie/.test(t)) return {cle:'sante', label:'Santé / Énergie'};
+  return null;
+}
+// RAISONNEMENT PERSONNEL À PARTIR DE LA PRÉVISION : on analyse les mots de la question (humeur, action) + le domaine + les étoiles.
+function conseiller(q, sc, dom, scoreQ){
+  var t=' '+q.toLowerCase()+' ';
+  var fragile = scoreQ < 4;
+  var humeur = /pas en bonne humeur|pas de bonne humeur|mauvaise humeur|triste|déprim|deprim|énerv|enerve|colère|colere|peur|stress|anxieu|inquiet|fatigu|épuis|epuis|mal au coeur|coeur lourd|décourag|decourag/.test(t);
+  var sortir = /sortir|sortie|partir|voyager|voir |rendez-vous|aller /.test(t);
+  var rester = /rester|ne pas sortir|annuler|reporter|remettre/.test(t);
+  var accepter = /accepter|dire oui|prendre |choisir|signer|acheter/.test(t);
+  var refuser = /refuser|dire non|quitter|rompre|démissionner|demissionner/.test(t);
+  var parler = /parler|dire |appeler|pardonner|excuser|expliquer|avouer/.test(t);
+  var labelDom = dom ? dom.label : 'Ensemble du jour';
+  // CHAQUE QUESTION = RÉPONSE DIFFÉRENTE : on mélange la question elle-même dans le raisonnement.
+  // Même jour, même prévision, mais question différente = nuance différente.
+  var hashQ=0; for(var hi=0;hi<t.length;hi++){ hashQ=((hashQ*31)+t.charCodeAt(hi))>>>0; }
+  var nuances=[
+    'Ce que tu vis là n\'est pas rien : prends-le au sérieux, sans te juger.',
+    'Tu as déjà fait le plus dur : poser la question honnêtement.',
+    'Écoute ce que ton coeur te dit quand tu relis ta question : il sait déjà.',
+    'Ne cherche pas la réponse parfaite : cherche la réponse qui te rend la paix.',
+    'Aujourd\'hui, la sagesse c\'est de ne pas te brusquer.',
+    'Si tu hésites, c\'est que ton coeur n\'a pas encore dit son dernier mot.'
+  ];
+  var nuance = nuances[hashQ % nuances.length];
+  var ouverture = (q ? 'Tu me demandes : « '+q+' ». ' : '') + 'Ta question parle de '+labelDom.toLowerCase()+'. ';
+  var prev = 'Dans ta prévision du jour, '+sc.nom+' a '+etoiles(scoreQ)+' en '+labelDom.toLowerCase()+'. ';
+  var analyse = '';
+  var conseil = '';
+  if(humeur && sortir){
+    analyse = fragile ? 'Ta mauvaise humeur + un domaine fragile aujourd\'hui, ce n\'est pas un hasard : ton corps et ton coeur te demandent de ne pas forcer. ' : 'Ta mauvaise humeur est réelle, mais ton domaine est soutenu aujourd\'hui : bouger un peu peut vraiment t\'aider à la faire passer. ';
+    conseil = fragile ? 'Conseil : sors, mais court et léger. Une petite marche, un visage ami, puis rentre tôt. Pas toute la soirée, pas pour faire plaisir aux autres. Si après 20 minutes ça ne va toujours pas, rentre sans culpabilité — tu auras essayé, et c\'est déjà beaucoup.' : 'Conseil : sors, mais sans te mettre de pression. Choisis un endroit calme, une personne douce, une heure courte. L\'air et un vrai échange valent mieux que de tourner en rond à la maison. Rentre dès que tu sens que ça suffit.';
+  } else if(humeur){
+    analyse = fragile ? 'Tu n\'es pas en forme, et ta prévision confirme que ce domaine est fragile aujourd\'hui. Ce n\'est pas le jour pour te juger. ' : 'Tu n\'es pas en forme, mais ta prévision montre que ce domaine est soutenu : un petit pas peut déjà changer la couleur de la journée. ';
+    conseil = fragile ? 'Conseil : aujourd\'hui, choisis le plus doux. Repos, eau, une marche courte, une parole tendre envers toi-même. Ne prends pas de grande décision quand le coeur est lourd — attends que la brume passe.' : 'Conseil : fais un seul petit pas, pas tout à la fois. Un appel, une marche, une tâche simple. Laisse la journée te porter un peu, sans exiger de toi un grand sourire.';
+  } else if(sortir){
+    analyse = fragile ? 'Ton envie de sortir tombe un jour où ce domaine est fragile : ce n\'est pas un interdit, c\'est un appel à la prudence. ' : 'Ton envie de sortir tombe un jour où ce domaine est soutenu : c\'est un bon signe. ';
+    conseil = fragile ? 'Conseil : sors, mais prépare-toi : heure courte, endroit calme, une seule personne de confiance. Écoute ton corps et rentre tôt si tu te sens vidé.' : 'Conseil : vas-y avec confiance. Sors, profite, mais garde un moment de calme pour toi après. C\'est une sortie qui peut te faire du bien.';
+  } else if(rester){
+    analyse = fragile ? 'Ton envie de rester tombe un jour fragile : ton intuition te protège. ' : 'Ton envie de rester est compréhensible, mais ta prévision dit que ce domaine est soutenu : rester par peur serait dommage. ';
+    conseil = fragile ? 'Conseil : reste, sans culpabilité. Repose-toi, range un coin, respire. Demain sera un meilleur jour pour bouger.' : 'Conseil : si tu restes, que ce soit par choix, pas par peur. Sinon, tente une petite sortie courte — tu pourrais être surpris.';
+  } else if(accepter){
+    analyse = fragile ? 'Accepter aujourd\'hui, alors que ce domaine est fragile, mérite une pause de réflexion. ' : 'Accepter aujourd\'hui tombe un jour où ce domaine est soutenu : c\'est encourageant. ';
+    conseil = fragile ? 'Conseil : ne dis pas oui dans la précipitation. Demande un délai, relis, demande l\'avis d\'une personne de confiance, puis décide à tête reposée.' : 'Conseil : tu peux dire oui, mais avec des conditions claires. Écris ce que tu attends, vérifie un détail, puis avance avec confiance.';
+  } else if(refuser){
+    analyse = fragile ? 'Refuser aujourd\'hui peut être une protection : ce domaine est fragile, ne te force pas. ' : 'Refuser alors que ce domaine est soutenu, c\'est peut-être la peur qui parle, pas la sagesse. ';
+    conseil = fragile ? 'Conseil : tu as le droit de dire non pour te protéger. Dis-le avec douceur, sans te justifier trop. Ton repos compte.' : 'Conseil : avant de dire non, demande-toi : est-ce ma peur ou ma sagesse ? Si c\'est la peur, tente un petit oui. Si c\'est ta sagesse, dis non avec paix.';
+  } else if(parler){
+    analyse = fragile ? 'Parler aujourd\'hui, alors que ce domaine est fragile, demande beaucoup de douceur. ' : 'Parler aujourd\'hui tombe un jour soutenu : les mots peuvent vraiment porter. ';
+    conseil = fragile ? 'Conseil : parle, mais court et doux. Une phrase sincère vaut mieux qu\'un long débat. Choisis le bon moment, pas quand tu es énervé. Écoute autant que tu parles.' : 'Conseil : c\'est le bon jour pour parler. Dis ce que tu as sur le coeur, simplement, sans accuser. L\'autre est plus prêt à entendre que tu ne le crois.';
+  } else {
+    analyse = fragile ? 'Ta question tombe un jour où ce domaine est fragile : ce n\'est pas un non définitif, c\'est un appel à ralentir. ' : 'Ta question tombe un jour où ce domaine est soutenu : c\'est un appui, pas une garantie, mais un vrai appui. ';
+    conseil = fragile ? 'Conseil : avance petit à petit. Un seul pas aujourd\'hui, puis observe. Ne force pas une grande décision — laisse la journée te montrer ce qui est juste.' : 'Conseil : avance avec confiance, mais sans précipitation. Fais le premier pas, reste attentif aux signes, et garde ton coeur en paix.';
+  }
+  return {titre: fragile ? 'Mon conseil : ralentis, protège-toi' : 'Mon conseil : avance, avec douceur', texte: ouverture + prev + analyse + conseil + ' ' + nuance};
+}
 function demander(){
  const wait=document.getElementById('waiting'), ans=document.getElementById('answer'), ph=document.getElementById('phrase');
- document.getElementById('ask').style.display='none'; document.getElementById('again').style.display='none';
- ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>Écoute en silence…';
+ var demandeTxt0=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
+ var dobTxt0=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
+ // DEMANDE FACULTATIVE : le bouton reste actif même si la demande est vide — la question peut rester dans le coeur. On ne bloque plus.
+ if(!dobTxt0){ wait.innerHTML='🎂 Mets d\'abord ta date de naissance dans le champ ci-dessus.'; return; }
+ try{localStorage.setItem('foi_dob',dobTxt0);}catch(e){}
+ if(demandeTxt0){ try{localStorage.setItem('foi_demande',demandeTxt0);}catch(e){} }
+ document.getElementById('ask').style.display='none'; document.getElementById('again').style.display='none'; var dEl=document.getElementById('demande'); if(dEl){dEl.style.display='none';} var dLab=document.getElementById('demandeLabel'); if(dLab){dLab.style.display='none';}
+ ans.style.display='none'; ph.textContent=''; wait.innerHTML='<div class="dots">•••</div><br>J\'analyse ta question avec ta prévision du jour…';
  setTimeout(()=>{
-   // VRAI ALEATOIRE : crypto.getRandomValues + heure + bruit
-   const tirage=vraiAleatoire(1000000);
-   const isOui = tirage % 2 === 0;
-   const r = isOui ? 'OUI':'NON';
-   ans.textContent=r; ans.className=''; ans.classList.add(isOui?'oui':'non'); ans.style.display='block';
-   ph.textContent = isOui ? pick(ouiPhrases) : pick(nonPhrases);
-   wait.innerHTML='';
+   // RÉPONSE CONSULTÉE DANS TA PRÉVISION DU JOUR : on prend le domaine de ta question (Amour / Travail / Santé).
+   // 4 ou 5 étoiles dans ce domaine = OUI, 3 étoiles = NON / attends. Sans domaine précis, on prend la moyenne du jour.
+   var demandeTxt=(document.getElementById('demande')?document.getElementById('demande').value:'').trim();
+   var dobTxt=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
+   var sc=scoresDuJour(dobTxt);
+   var dom=domaineQuestion(demandeTxt);
+   var scoreQ=dom ? sc[dom.cle] : Math.round((sc.amour+sc.travail+sc.sante)/3);
+   var labelQ=dom ? dom.label : 'Ensemble du jour';
+   var cons=conseiller(demandeTxt, sc, dom, scoreQ);
+   ans.innerHTML='<b style="font-size:19px">'+cons.titre+'</b><br><br><span style="font-size:16px;line-height:1.65">'+cons.texte+'</span>';
+   ans.className=''; ans.style.display='block'; ans.style.fontSize='16px'; ans.style.lineHeight='1.65';
+   ph.textContent = (scoreQ >= 4) ? pick(ouiPhrases) : pick(nonPhrases);
+   wait.innerHTML='<small>Question : '+(demandeTxt ? '« '+demandeTxt+' »' : 'gardée dans ton coeur')+'<br>Prévision du jour consultée — '+sc.sym+' '+sc.nom+' : Amour '+etoiles(sc.amour)+' · Travail '+etoiles(sc.travail)+' · Santé '+etoiles(sc.sante)+'<br>Domaine consulté : '+labelQ+' '+etoiles(scoreQ)+'</small>';
    const h=JSON.parse(localStorage.getItem('foi_hist')||'[]');
-   h.push({r, date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
+   h.push({r:(scoreQ>=4?'OUI':'NON'), date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('foi_hist', JSON.stringify(h)); render();
    document.getElementById('again').style.display='block';
  },2000);
 }
 document.getElementById('ask').onclick=demander;
-document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';document.getElementById('phrase').textContent='';document.getElementById('waiting').innerHTML='—<br><span style="font-size:15px;opacity:.8">Pense à ta nouvelle question…</span>';};
-document.getElementById('clear').onclick=()=>{localStorage.removeItem('foi_hist');render();};
+document.getElementById('again').onclick=()=>{document.getElementById('ask').style.display='block';var dEl2=document.getElementById('demande'); if(dEl2){dEl2.style.display='block';} var dLab2=document.getElementById('demandeLabel'); if(dLab2){dLab2.style.display='block';}document.getElementById('again').style.display='none';document.getElementById('answer').style.display='none';document.getElementById('phrase').textContent='';document.getElementById('waiting').innerHTML='—';};
+var _clearBtn=document.getElementById('clear'); if(_clearBtn){_clearBtn.onclick=function(){localStorage.removeItem('foi_hist');};}
 render();
 </script><script>
 const tb=document.getElementById('themeBtn');
@@ -114,29 +197,54 @@ function signeZodiaque(j,m){
 function etoiles(n){var s="";for(var i=0;i<5;i++){s+=i<n?"★":"☆";}return s;}
 function voirPrevision(){
   try{
-    var dob=document.getElementById('dob').value;
+    var dob=(document.getElementById('dobOui')?document.getElementById('dobOui').value:'')||localStorage.getItem('foi_dob')||'';
     var res=document.getElementById('prevResult');
-    if(!dob){res.style.display='block';res.innerHTML='<b>Mets ta date de naissance d\'abord.</b>';return;}
-    localStorage.setItem('foi_dob',dob);
+    if(!dob){res.style.display='block';res.innerHTML='<b>Mets ta date de naissance en haut, dans Ma demande, d\'abord.</b>';return;}
+    localStorage.setItem('foi_dob',dob); var aff=document.getElementById('prevDobAffiche'); if(aff){aff.textContent='Date utilisée : '+dob.split('-').reverse().join('/')+' — enregistrée — pas besoin de retaper.';}
+    var dOui2=document.getElementById('dobOui'); if(dOui2){dOui2.value=dob;}
     var parts=dob.split('-'); var j=parseInt(parts[2],10); var m=parseInt(parts[1],10);
     var s=signeZodiaque(j,m); var nom=s[0]; var sym=s[1];
     var auj=new Date();
     var debut=new Date(auj.getFullYear(),0,0);
     var jourAnnee=Math.floor((auj-debut)/86400000);
-    var graine=jourAnnee + nom.length*7 + j;
-    var amour=["Le coeur s'ouvre : dis ce que tu retiens depuis longtemps.","Une parole douce aujourd'hui peut tout changer.","Écoute avant de répondre, l'amour se joue dans la patience.","Quelqu'un pense à toi en silence."];
-    var travail=["Une porte s'ouvre si tu oses demander.","Ne précipite rien : vérifie deux fois avant de signer.","Ton sérieux est remarqué, continue sans te vanter.","Un petit effort aujourd'hui paie dans les prochains jours."];
-    var sante=["Dors plus tôt ce soir, ton corps te le rendra.","Bois de l'eau, marche un peu, respire lentement.","Ne force pas : ménage ton énergie pour l'essentiel.","Une pause de 10 minutes te fera plus de bien qu'une heure de course."];
-    var foi=["Confie ce que tu ne contrôles pas, et avance sur ce que tu peux faire.","La paix vient quand tu lâches ce qui pèse.","Aujourd'hui, choisis un mot : patience.","Reste fidèle à ce que ton coeur sait déjà."];
-    var n1=3+(graine%3), n2=3+((graine+1)%3), n3=3+((graine+2)%3);
+    var clicPrev=parseInt(localStorage.getItem('foi_prev_clics')||'0',10)+1;
+    try{localStorage.setItem('foi_prev_clics',String(clicPrev));}catch(e){}
+    // À CHAQUE CLIC, nouvelle combinaison : date + n° de clic + vrai hasard. Donc 2 clics = 2 prévisions différentes.
+    // BASE = TA DATE DE NAISSANCE COMPLÈTE : jour + mois + année + signe. Elle ne change jamais.
+    var anneeNaiss=parseInt(parts[0],10);
+    var baseNaissance = j*31 + m*17 + (anneeNaiss%100)*7 + nom.length*7;
+    // CLIC = la variation : à chaque clic, nouvelle combinaison DANS ta base de naissance.
+    var graine=jourAnnee + baseNaissance; // PRÉVISION DU JOUR STABLE : même naissance + même jour = même prévision, consultée par la réponse Oui/Non.
+    var graineAmour=graine, graineTravail=graine+3, graineSante=graine+7, graineFoi=graine+11;
+    var estLion = nom.indexOf('Lion')>=0;
+    var amour = estLion ? ["Vénus en Scorpion rend le coeur plus intense : troque l'orgueil contre une question tendre.","En couple, écoute et dialogue sincèrement : chaque mot compte. Célibataire, privilégie une rencontre légère.","La Lune en Balance favorise la grâce : laisse l'autre raconter son univers avant d'exposer le tien.","Décembre demande d'aimer avec plus de vérité et moins d'agitation : dis simplement ce qui doit être dit.","Horoscope.fr (82% Amour) : renforce l'intimité avec courage et patience, une conversation franche vaut mieux qu'un silence.","Vénus en Scorpion : un dîner sans téléphone peut rallumer une complicité délicieuse.","Astrowi : si tu es en couple, clarifie avant qu'un malaise discret ne s'installe. Célibataire, laisse la relation se révéler au bon rythme.","Lune en Balance : la grâce attire plus que la mise en scène. Évite les réactions jalouses."] : ["Le coeur s'ouvre : dis ce que tu retiens depuis longtemps.","Une parole douce aujourd'hui peut tout changer.","Écoute avant de répondre, l'amour se joue dans la patience.","Quelqu'un pense à toi en silence."];
+    var travail = estLion ? ["Ton ambition trouve un bel écho si tu présentes tes idées avec élégance, pas en fanfare. Mercure carré Jupiter : relis un devis, vérifie un délai.","Mets ton leadership en avant, en équipe : les meilleures solutions naissent du partage. Garde un plan B.","Ne promets pas plus vite que l'équipe ne peut suivre : demande l'avis d'un collègue discret.","Décembre est fait pour conclure proprement et planifier : bilan, responsabilité, puis lancement au moment juste.","Horoscope.fr (64% Carrière) : mets ton leadership en avant, mais ne bouscule pas : Mercure carré Jupiter peut créer des malentendus.","Astrocenter : Mars carré Uranus annonce un imprévu technique ou un changement de planning en soirée — garde un plan B.","Astrowi : tu avances mieux quand tu peux décider et sentir un cap clair. Conjugue vision et méthode.","Jupiter en Lion (rétrograde le 12) : relis tes ambitions à la lumière de ce qui est vraiment fécond."] : ["Une porte s'ouvre si tu oses demander.","Ne précipite rien : vérifie deux fois avant de signer.","Ton sérieux est remarqué, continue sans te vanter.","Un petit effort aujourd'hui paie dans les prochains jours."];
+    var sante = estLion ? ["Ton énergie est généreuse mais la tension nerveuse guette : 20 minutes de marche sans écran, étirements, un verre d'eau.","Ne brûle pas ton énergie dans l'impatience : le repos devient stratégique en fin d'année.","La Lune en dernier croissant invite au bilan, au pardon et au repos : évite les débats électriques ce soir.","Écoute ton corps : il te parle avant de crier. Une pause de 10 minutes te fera plus de bien qu'une heure de course.","Horoscope.fr (56% Bien-être) : nourris ton énergie en acceptant une critique constructive, c'est une chance de grandir.","Astrowi : ton énergie remonte quand tu sens que tes efforts ont du sens. Le repos devient stratégique.","Pleine Lune du 22 : elle mettra en lumière ce qui déborde. Autour de la Nouvelle Lune du 6, tu retrouves un souffle neuf.","Astrocenter : range un coin de ton espace, choisis une musique douce — la Lune en Balance aime les gestes qui rétablissent l'harmonie."] : ["Dors plus tôt ce soir, ton corps te le rendra.","Bois de l'eau, marche un peu, respire lentement.","Ne force pas : ménage ton énergie pour l'essentiel.","Une pause de 10 minutes te fera plus de bien qu'une heure de course."];
+    var foi = estLion ? ["Brille sans gaspiller tes forces : moins de performance, plus d'intégrité intérieure.","Avant de répondre, pose une main sur ton coeur et respire trois fois : rayonne sans éteindre personne.","Confie ce que tu ne contrôles pas. La paix vaut davantage qu'une victoire éclair.","Laisse partir ce qui n'a plus lieu d'être, sans regret : un cycle se ferme pour accueillir le renouveau plus léger.","Dernier croissant de Lune : bilan, pardon, repos — pour accueillir le prochain renouveau avec un esprit plus léger.","Saturne redevient direct le 10 décembre : les responsabilités et la vision s'éclaircissent.","Neptune redevient direct le 12 : ta vision devient plus claire, fais-lui confiance.","Solstice du 21 décembre : de l'ouverture vers la consolidation. Moins d'agitation, plus de maturité."] : ["Confie ce que tu ne contrôles pas, et avance sur ce que tu peux faire.","La paix vient quand tu lâches ce qui pèse.","Aujourd'hui, choisis un mot : patience.","Reste fidèle à ce que ton coeur sait déjà."];
+    var n1=3+(graineAmour%3), n2=3+(graineTravail%3), n3=3+(graineSante%3);
+    // SYNCHRO : le thème le plus faible du jour pilote la phrase de réconfort
+    var plusFaible='amour'; var plusFaibleScore=n1; var plusFaibleLabel='Amour';
+    if(n2<plusFaibleScore){plusFaible='travail';plusFaibleScore=n2;plusFaibleLabel='Travail / Argent';}
+    if(n3<plusFaibleScore){plusFaible='sante';plusFaibleScore=n3;plusFaibleLabel='Santé / Énergie';}
+    window.dernierThemeFaible=plusFaible; window.dernierLabelFaible=plusFaibleLabel; window.dernierScoreFaible=plusFaibleScore;
+    try{localStorage.setItem('foi_theme_faible',plusFaible);}catch(e){}
     res.style.display='block';
-    res.innerHTML='<div style="background:#0b1b3a;color:#fff;border-radius:14px;padding:14px;text-align:center"><div style="font-size:34px">'+sym+'</div><b style="font-size:20px">'+nom+'</b><br><small style="color:#fff;opacity:.85">'+auj.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</small></div>'
-    +'<div style="margin-top:12px;font-size:15px;line-height:1.6"><b>Amour</b> '+etoiles(n1)+'<br>'+amour[graine%4]+'<br><br><b>Travail / Argent</b> '+etoiles(n2)+'<br>'+travail[graine%4]+'<br><br><b>Sante / Energie</b> '+etoiles(n3)+'<br>'+sante[graine%4]+'<br><br><b>Conseil de foi</b><br>'+foi[graine%4]+'</div>';
+        function deuxPhrases(liste, g){ var a=g%liste.length; var b=(g+3+((g>>2)%(liste.length-1)))%liste.length; if(b===a){b=(a+1)%liste.length;} return liste[a]+' '+liste[b]; }
+    var txtAmour=deuxPhrases(amour, graineAmour), txtTravail=deuxPhrases(travail, graineTravail), txtSante=deuxPhrases(sante, graineSante), txtFoi=deuxPhrases(foi, graineFoi);
+    res.innerHTML='<div style="background:#0b1b3a;color:#fff;border-radius:14px;padding:14px;text-align:center"><div style="font-size:34px">'+sym+'</div><b style="font-size:20px">'+nom+'</b><br><small style="opacity:.85">Né(e) le '+parts[2]+'/'+parts[1]+'/'+parts[0]+' — tirage n°'+clicPrev+'</small><br><small style="color:#fff;opacity:.85">'+auj.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</small></div>'
+    +'<div style="margin-top:12px;font-size:15px;line-height:1.6"><b>Amour</b> '+etoiles(n1)+'<br>'+txtAmour+'<br><br><b>Travail / Argent</b> '+etoiles(n2)+'<br>'+txtTravail+'<br><br><b>Sante / Energie</b> '+etoiles(n3)+'<br>'+txtSante+'<br><br><b>Conseil de foi</b><br>'+txtFoi+'</div>';
+    var pb=document.getElementById('prevBack'); if(pb){pb.style.display='block';}
   }catch(e){ alert('Erreur prevision : '+e.message); }
 }
 document.getElementById('prevBtn').addEventListener('click', voirPrevision);
-var savedDob=localStorage.getItem('foi_dob'); if(savedDob){document.getElementById('dob').value=savedDob;}
-var stylePrev=document.createElement('style'); stylePrev.textContent='body.dark #prevResult, body.dark #dob{background:#16294f !important;color:#fff !important;border-color:#2a3f66 !important}'; document.head.appendChild(stylePrev);
+document.getElementById('prevBack').addEventListener('click', function(){ var r=document.getElementById('prevResult'); if(r){r.style.display='none'; r.innerHTML='';} var pb=document.getElementById('prevBack'); if(pb){pb.style.display='none';} });
+// DATE ENREGISTRÉE UNE SEULE FOIS : elle reste tant que personne ne tape une nouvelle date. Pas d'effacement à minuit.
+// DATE + HEURE LOCALE DANS L'EN-TÊTE : jour, date et heure, mise à jour chaque seconde.
+function majDateHeure(){ var el=document.getElementById('dateHeure'); if(!el){return;} var d=new Date(); var jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); var heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); el.textContent=jour.charAt(0).toUpperCase()+jour.slice(1)+' — '+heure; }
+majDateHeure(); setInterval(majDateHeure,1000);
+var savedDob=localStorage.getItem('foi_dob'); if(savedDob){ var dOui=document.getElementById('dobOui'); if(dOui){dOui.value=savedDob;} var aff0=document.getElementById('prevDobAffiche'); if(aff0){aff0.textContent='Date utilisée : '+savedDob.split('-').reverse().join('/')+' — enregistrée — pas besoin de retaper.';}}
+var savedDem=localStorage.getItem('foi_demande'); if(savedDem){var dDem=document.getElementById('demande'); if(dDem){dDem.value=savedDem;}}
+var stylePrev=document.createElement('style'); stylePrev.textContent='body.dark #prevResult, body.dark #dobOui{background:#16294f !important;color:#fff !important;border-color:#2a3f66 !important} body.dark #prevBtn{background:transparent !important;color:#fff !important;border-color:rgba(255,255,255,.6) !important} body.dark #reconfBtn{background:transparent !important;color:#fff !important;border-color:rgba(255,255,255,.6) !important}'; document.head.appendChild(stylePrev);
 
 
 // --- RECONFORT : phrases motivantes / inspirantes ---
@@ -165,21 +273,42 @@ var reconfortPhrases=[
 var dernierReconf=-1;
 function donnerReconf(){
   try{
-    var idx; do{ idx=vraiAleatoire(reconfortPhrases.length); }while(idx===dernierReconf && reconfortPhrases.length>1);
+    var banques={
+      amour:["Ton coeur mérite la douceur : dis ce que tu retiens, avec calme.","En amour, la patience d'aujourd'hui protège la joie de demain.","Même si aujourd'hui est fragile, ton coeur sait encore aimer.","Ne cours pas après l'amour : laisse-le venir à toi, en paix.","Aime avec vérité, pas avec agitation : une phrase simple peut remettre de la chaleur.","L'amour préfère le mystère à la mise en scène : laisse l'autre raconter son univers.","En couple, une question tendre vaut mieux qu'un reproche : demande ce qui ferait du bien ce soir.","Tu mérites d'être vu et reconnu, sans dramatiser ce qui demande juste à être dit.","Pardonne vite, aime lentement : le pardon libère ton coeur avant l'autre.","Ne confonds pas silence et indifférence : parfois l'autre cherche aussi ses mots.","Ton coeur de Lion est généreux : donne sans attendre en retour, et la paix viendra.","Aujourd'hui, choisis la douceur : elle désarme plus que la force."],
+      travail:["Un petit pas au travail vaut mieux que mille inquiétudes.","Ton sérieux est vu, même si personne ne le dit aujourd'hui.","Ne décide rien dans la précipitation : demain tu verras plus clair.","Tu n'as pas échoué : tu es en train d'apprendre, et c'est déjà avancer.","Présente tes idées avec élégance, pas en fanfare : on t'écoutera mieux.","Vérifie deux fois avant de signer : la prudence d'aujourd'hui évite le regret de demain.","Garde un plan B : un imprévu n'est pas un échec, c'est un détour.","Ton leadership grandit quand tu inclus les talents voisins.","Conclus proprement, puis planifie : le bilan d'aujourd'hui prépare la victoire de demain.","Ne promets pas plus que tu ne peux tenir : la parole tenue vaut de l'or.","Un travail discret devient visible pour la bonne personne : garde ton exigence.","Aujourd'hui, remplace « j'ai raison » par « explorons cette piste »."],
+      sante:["Ton corps te demande du repos, pas de la culpabilité. Repose-toi.","Bois, respire, marche lentement : ton énergie reviendra.","Ne force pas aujourd'hui : ménage-toi pour revenir plus fort.","Écoute ton corps : il te parle avant de crier.","20 minutes de marche sans écran valent mieux qu'une heure d'inquiétude.","Ton énergie remonte quand tes efforts ont du sens : choisis l'essentiel.","Le repos est stratégique, pas paresseux : dors plus tôt ce soir.","Range un coin, mets une musique douce : l'harmonie revient par les petits gestes.","Ne brûle pas ton énergie dans l'impatience : ralentis le repas, la semaine suivra.","Une pause de 10 minutes te fera plus de bien qu'une heure de course.","Bilan, pardon, repos : laisse partir ce qui pèse, sans regret.","Ta paix vaut davantage qu'une victoire éclair : évite les débats électriques."],
+      general:["Respire. Tu n'as pas à tout régler aujourd'hui. Un pas suffit.","Ce que tu traverses ne te définit pas. Ta foi est plus grande que ta peur.","Tu as déjà survécu à des jours pires. Celui-ci aussi va passer.","Dieu ne t'a pas amené jusque-là pour t'abandonner ici.","Un jour à la fois. Une heure à la fois. Un souffle à la fois.","Tiens bon. La lumière revient toujours après la nuit.","La paix n'est pas l'absence de tempête, c'est le calme au milieu d'elle.","Brille sans gaspiller tes forces : moins de performance, plus d'intégrité.","Pose une main sur ton coeur et respire trois fois avant de répondre.","Laisse partir ce qui n'a plus lieu d'être : un cycle se ferme, un autre s'ouvre.","Grandir, c'est rayonner sans éteindre personne.","Aujourd'hui, choisis un mot : patience."]
+    };
+    var theme = window.dernierThemeFaible || localStorage.getItem('foi_theme_faible') || 'general';
+    var label = window.dernierLabelFaible || (theme==='amour'?'Amour':theme==='travail'?'Travail / Argent':theme==='sante'?'Santé / Énergie':'');
+    var liste = banques[theme] || banques.general;
+    // SANS RÉPÉTITION du 1er tirage : on mélange toutes les phrases, on les sort une par une, on ne recommence que quand tout est sorti.
+    var cle='foi_reconf_file_'+theme;
+    var file=[]; try{file=JSON.parse(localStorage.getItem(cle)||'[]');}catch(e){file=[];}
+    if(!file || !file.length){
+      file=liste.map(function(_,i){return i;});
+      for(var k=file.length-1;k>0;k--){var r=vraiAleatoire(k+1);var tmp=file[k];file[k]=file[r];file[r]=tmp;}
+    }
+    var idx=file.shift();
+    // ILLIMITÉ : chaque parole = 2 phrases distinctes combinées. 12x11 = 132 combinaisons par thème, sans répétition du premier tirage.
+    var idx2=vraiAleatoire(liste.length); if(idx2===idx){idx2=(idx+1)%liste.length;}
+    try{localStorage.setItem(cle,JSON.stringify(file));}catch(e){}
     dernierReconf=idx;
     var box=document.getElementById('reconfResult');
     box.style.display='block';
-    box.textContent='\u201C'+reconfortPhrases[idx]+'\u201D';
-    document.getElementById('reconfAgain').style.display='block';
+    var titre = theme==='general' ? 'Parole de réconfort' : 'Parole pour ton '+label+' du jour';
+    box.innerHTML='<small style="opacity:.8">'+titre+'</small><br>\u201C'+liste[idx]+' '+liste[idx2]+'\u201D';
+    document.getElementById('reconfBtn').textContent='↻ Une autre parole';
+    var rb=document.getElementById('reconfBack'); if(rb){rb.style.display='block';}
   }catch(e){ alert('Erreur réconfort : '+e.message); }
 }
 document.getElementById('reconfBtn').addEventListener('click', donnerReconf);
-document.getElementById('reconfAgain').addEventListener('click', donnerReconf);
+document.getElementById('reconfBack').addEventListener('click', function(){ var b=document.getElementById('reconfResult'); if(b){b.style.display='none'; b.innerHTML='';} var rb=document.getElementById('reconfBack'); if(rb){rb.style.display='none';} document.getElementById('reconfBtn').textContent='💛 Donne-moi une parole de réconfort'; });
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
+/* PAS de service worker dans ce fichier test : aucun cache */
 let deferred=null; const ib=document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.style.display='block';});
 ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;ib.style.display='none';}};
-function updNet(){document.getElementById('netStatus').textContent=navigator.onLine?'En ligne — appli déjà enregistrée pour hors-ligne':'Hors-ligne — ça marche quand même ✅';}
+function updNet(){var el=document.getElementById('netStatus'); if(!el) return; el.textContent=navigator.onLine?'En ligne ✅ — prévision et phrases illimitées':'⚠️ Connexion requise : connecte-toi à internet pour utiliser l\'appli en ligne.';}
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 </script></body></html>
