@@ -31,6 +31,8 @@ small{color:#6b6250}
 .dots{animation:pulse 1s infinite;font-size:28px;letter-spacing:6px;color:#ffc814}
 
 body.dark{background:#0b1b3a;color:#e8ecf5} body.dark .hint,body.dark .item,body.dark #onlineBox{background:#16294f;color:#e8ecf5;border-color:#2a3f66} body.dark small{color:#aab} body.dark #again{background:#16294f;color:#fff;border-color:#2a3f66} body.dark #installHint{color:#aab} body.dark header{background:#071426}
+
+#qRepAnswer{max-height:360px;overflow-y:auto;padding-right:6px;text-align:left;line-height:1.6}
 </style></head>
 <body>
 <header><div class="head-left"><img class="logo" src="logo-astre.png" alt="Astre"></div><div class="head-center"><h1>Choisir en foi</h1><div id="dateHeure" style="font-size:14px;font-weight:700;margin:4px 0 0">—</div></div><div class="head-right"><div id="topDob" style="flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px;box-sizing:border-box"><label for="dobOui" style="display:block;font-size:12px;font-weight:700">🎂 Naissance</label><input type="date" id="dobOui" style="width:100%;margin-top:4px;padding:8px;border:1px solid rgba(255,255,255,.5);border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0b1b3a"></div><button id="themeBtn" title="Theme">🌙</button></div></header>
@@ -416,19 +418,43 @@ function wikiMotsCles(q){
 async function wikiRepondre(q){
   var termes=wikiMotsCles(q);
   if(!termes) return null;
+  var bas=q.toLowerCase();
+  var longMode=/parler|parle-moi|parle moi|explique|expliquer|raconte|raconter|tout sur|histoire de|c'est quoi|qu'est-ce|comment ca marche|comment fonctionne|parlons/.test(bas);
   try{
     var s=await fetch('https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(termes)+'&format=json&origin=*&srlimit=1');
     if(!s.ok) return null;
     var dj=await s.json();
     if(!dj.query || !dj.query.search || !dj.query.search.length) return null;
     var titre=dj.query.search[0].title;
+    if(longMode){
+      // Explication complète : article entier, découpé en paragraphes, coupé proprement à une phrase
+      var r3=await fetch('https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=plain&titles='+encodeURIComponent(titre)+'&format=json&origin=*');
+      if(!r3.ok) return null;
+      var d3=await r3.json();
+      var pages=d3.query && d3.query.pages ? Object.keys(d3.query.pages).map(function(k){return d3.query.pages[k];}) : [];
+      var full=pages.length && pages[0].extract ? pages[0].extract : '';
+      if(!full) return null;
+      var coupe=full.slice(0,4000);
+      var dernier=coupe.lastIndexOf('. ');
+      if(dernier>1000) coupe=coupe.slice(0,dernier+1);
+      var paras=coupe.split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>40;});
+      if(!paras.length) return null;
+      return {titre:titre, texte:paras.join('\n\n'), long:true};
+    }
     var r2=await fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titre));
     if(!r2.ok) return null;
     var d2=await r2.json();
     if(!d2.extract) return null;
-    var morceaux=d2.extract.split('. ').slice(0,3).join('. ');
+    // Réponse claire et complète : phrases entières, jusqu'à un vrai paragraphe (max 6 phrases, ~950 caractères)
+    var phrases=d2.extract.split('. ');
+    var morceaux='';
+    for(var pi=0; pi<phrases.length && pi<6; pi++){
+      var ph=phrases[pi].trim(); if(!ph) continue;
+      if(morceaux && morceaux.length+ph.length>950) break;
+      morceaux+=(morceaux?'. ':'')+ph;
+    }
     if(morceaux && morceaux.slice(-1)!=='.') morceaux+='.';
-    return {titre:titre, texte:morceaux};
+    return {titre:titre, texte:morceaux, long:false};
   }catch(e){ return null; }
 }
 function qrPoser(){
@@ -449,8 +475,13 @@ function qrPoser(){
         wait.style.display='none';
         ans.style.display='block';
         if(w){
-          var safe=w.texte.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-          ans.innerHTML='<b>'+w.titre+'</b><br>'+safe+'<div style="font-size:13px;opacity:.8;margin-top:8px">Source : Wikipédia</div>';
+          var esc=function(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+          if(w.long){
+            var paras=w.texte.split('\n\n').map(function(pp){return '<p style="margin:8px 0">'+esc(pp)+'</p>';}).join('');
+            ans.innerHTML='<b>'+w.titre+'</b>'+paras+'<div style="font-size:13px;opacity:.8;margin-top:8px">Source : Wikipédia — fais défiler pour lire la suite</div>';
+          } else {
+            ans.innerHTML='<b>'+w.titre+'</b><br>'+esc(w.texte)+'<div style="font-size:13px;opacity:.8;margin-top:8px">Source : Wikipédia</div>';
+          }
         } else {
           ans.innerHTML='<b>'+r.titre+'</b><br>'+r.texte;
         }
